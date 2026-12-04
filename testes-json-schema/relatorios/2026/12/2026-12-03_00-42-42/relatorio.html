@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conformidade JSON Schema</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: relatório de QA para colegas, conclusão primeiro, calmo e exato
+   IDEA quadro de status: cada operação é uma linha, cada status code uma estação, acesa ou sinalizada
+   PICTURE matriz operação × status, cada combinação documentada como célula
+   COLOUR berinjela #382C3F no topo, roxo #78578F para destaque e falhas, lilás #A98DBB, lavanda #D7CFDD para aprovados e fundos
+   TYPE Inter Tight 700 + Inter, JetBrains Mono para JSON
+   LAYOUT conclusão e números no topo, matriz larga abaixo; no celular empilha título, matriz (rola), números */
+
+:root{color-scheme:light dark;
+--primary:#78578F;--dark:#382C3F;--light:#A98DBB;--fundo:#D7CFDD;
+--bg:light-dark(#f6f3f8,#1d1621);--ink:light-dark(#382C3F,#eee8f2);--mute:light-dark(#62566b,#bcaec6);
+--rule:light-dark(#D7CFDD,#3a2f41);--panel:light-dark(#ebe5ef,#281f2d);--code:light-dark(#ffffff,#18121b);
+--accent:light-dark(#78578F,#A98DBB);
+--hd:#382C3F;--hdink:#ffffff;--hdmute:#D7CFDD;--hdrule:#54465c;--board:#2b2131}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:700;text-wrap:balance;max-width:24ch}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:16px;text-wrap:balance}
+h3{font-size:18px;font-weight:600}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{overflow-wrap:anywhere;font-size:.9em}
+a{color:var(--accent)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hd{background:var(--hd);color:var(--hdink);border-bottom:6px solid var(--primary)}
+.hd a{color:var(--hdmute)}
+.meta{color:var(--hdmute);font-size:14px;margin:0 0 14px}
+.lede{color:var(--hdmute);max-width:62ch;margin:14px 0 0;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--hdrule)}
+.figs div{padding:12px 12px 0 0;border-right:1px solid var(--hdrule)}
+.figs div:nth-child(3n){border-right:0}
+.figs div:nth-child(n+4){border-top:1px solid var(--hdrule);margin-top:12px}
+.figs b{display:block;font:700 clamp(26px,3.4vw,40px)/1 "Inter Tight",Inter,sans-serif;white-space:nowrap}
+.figs span{font-size:13px;color:var(--hdmute)}
+.figs .hl b{color:var(--light)}
+.scroll{overflow-x:auto}
+.badge{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;display:inline-block}
+.b-pass{background:var(--fundo);color:var(--dark)}
+.b-warn{background:var(--fundo);color:var(--dark);box-shadow:inset 0 -3px 0 var(--primary)}
+.b-fail{background:var(--primary);color:#fff}
+.b-skip{border:1.5px dashed var(--light);color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:13px;color:var(--hdmute)}
+.legend i{display:inline-block;width:18px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.l-pass{background:var(--fundo)}.l-warn{background:var(--fundo);box-shadow:inset 0 -4px 0 var(--primary)}.l-fail{background:var(--primary)}.l-skip{border:2px dashed var(--light)}.l-none{border:1px dashed #6b5a75}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+.nav a{flex:none;padding:14px 12px;text-decoration:none;font-weight:500;font-size:15px;color:var(--mute)}
+.nav a:hover{color:var(--ink)}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:900px){.nav{position:static}}
+@media(max-width:600px){.figs b{font-size:26px}}
+
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.board{margin-top:32px;background:var(--board);border-radius:10px;padding:18px}
+.mx{border-collapse:separate;border-spacing:6px;width:100%;min-width:640px}
+.mx th{font:600 13px Inter,sans-serif;color:var(--hdmute);text-align:center;padding:0 0 4px;white-space:nowrap}
+.mx th.op{text-align:left}
+.mx td.op{font-size:14px;white-space:nowrap;padding-right:10px;color:#fff}
+.mx td.op em{font-style:normal;display:inline-block;min-width:3.6em;font-weight:600;color:var(--light)}
+.mx td.c{height:40px;border-radius:6px;text-align:center;font-size:13px;font-weight:600}
+.c.none{border:1px dashed #4a3d52}
+.c a{display:flex;align-items:center;justify-content:center;height:40px;text-decoration:none;border-radius:6px}
+.c.pass a{background:var(--fundo);color:var(--dark)}
+.c.warn a{background:var(--fundo);color:var(--dark);box-shadow:inset 0 -5px 0 var(--primary)}
+.c.fail a{background:var(--primary);color:#fff;outline:2px solid var(--light);outline-offset:-2px}
+.c.skip{border:2px dashed var(--light)}
+.c.skip a{color:var(--light)}
+.c a:hover,.c a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.issues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.issue{border-top:2px solid var(--primary);padding:14px 0 22px}
+.issue p,.issue ul{margin:8px 0 0;color:var(--mute);max-width:66ch}
+.issue ul{padding-left:20px}
+.crit{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px}
+.crit p{margin:0 0 12px;max-width:66ch}
+.crit ul{margin:0;padding-left:20px;color:var(--mute)}
+.crit li{margin-bottom:6px}
+.crit li b{color:var(--ink)}
+.run{background:var(--panel);border-left:4px solid var(--primary);border-radius:6px;padding:16px;font-size:14px}
+.run pre{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tests details{border-top:1px solid var(--rule)}
+.tests details:last-child{border-bottom:1px solid var(--rule)}
+.tests summary{display:grid;grid-template-columns:4em minmax(0,1fr) 13em 9.5em;gap:12px;align-items:center;padding:14px 4px;cursor:pointer;list-style:none;min-height:44px}
+.tests summary::-webkit-details-marker{display:none}
+.tests summary:hover{background:var(--panel)}
+.tests summary:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
+.tests .badge{justify-self:end}
+.sid{font-weight:600;font-variant-numeric:tabular-nums}
+.sop code{font-size:14px}
+.sst{font-size:14px;color:var(--mute);white-space:nowrap}
+.body{padding:4px 4px 28px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.part h3{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 8px;font-size:15px}
+.part h3 span{color:var(--mute);font-weight:500;font-family:Inter,sans-serif;font-size:13px}
+.full{grid-column:1/-1}
+pre.j{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:6px;padding:12px;font-size:13px;line-height:1.5;max-height:420px;overflow:auto}
+.copy{font:500 13px Inter,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:6px 10px;min-height:32px;cursor:pointer}
+.copy:hover{background:var(--panel)}
+.copy:focus-visible{outline:2px solid var(--primary)}
+.find{margin:0;padding-left:20px}
+.find li{margin-bottom:4px}
+.find .e{color:var(--accent);font-weight:600}
+.find .w{color:var(--mute)}
+.find .ok{list-style:none;margin-left:-20px}
+@media(max-width:820px){.top,.crit,.issues,.parts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tests summary{grid-template-columns:3.4em minmax(0,1fr) max-content;row-gap:2px}.sst{grid-column:2;grid-row:2}.tests .badge{grid-row:1/3;grid-column:3}.board{padding:12px}}
+@media(prefers-reduced-motion:no-preference){:target summary{animation:flash 1.2s ease-out}@keyframes flash{from{background:var(--fundo)}}}
+
+</style>
+</head>
+<body>
+<header class="hd band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <p class="meta">API de Compras · docs/swagger.json · 03/12/2026 às 00:42 · <a href="../../../index.html">Histórico de relatórios</a></p>
+        <h1>Todas as 26 respostas testadas seguem o Swagger</h1>
+        <p class="lede">Cada combinação de operação e status code documentada foi provocada contra http://localhost:3000 e o corpo da resposta foi validado contra o JSON Schema correspondente.</p>
+      </div>
+      <div class="figs"><div class=""><b>27</b><span>combinações documentadas</span></div><div class=""><b>26</b><span>testes executados</span></div><div class=""><b>26</b><span>passaram</span></div><div class=""><b>0</b><span>falharam</span></div><div class="hl"><b>12</b><span>com aviso</span></div><div class="hl"><b>1</b><span>não executados</span></div></div>
+    </div>
+    <div class="board">
+      <div class="scroll"><table class="mx" id="mx" aria-label="Matriz operação por status code"></table></div>
+      <div class="legend">
+        <span><i class="l-pass"></i>Passou</span><span><i class="l-warn"></i>Passou com aviso</span><span><i class="l-fail"></i>Falhou</span><span><i class="l-skip"></i>Não executado</span><span><i class="l-none"></i>Status não documentado</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Seções"><div class="wrap">
+  <a href="#pontos">Possíveis erros</a><a href="#criterio">Critério</a><a href="#testes">Testes</a><a href="../../../index.html">Histórico</a>
+</div></nav>
+
+<section class="band" id="pontos"><div class="wrap">
+  <h2>Possíveis erros e pontos de atenção</h2>
+  <div class="issues"><div class="issue"><h3>Nenhuma resposta violou o schema</h3><p>Todos os corpos recebidos respeitam tipos, enums, formatos e oneOf documentados.</p></div><div class="issue"><h3>Schemas de resposta sem propriedades obrigatórias (required)</h3><p>Health, User, Error, LoginResponse, Product, Purchase, PurchaseItem não declaram &quot;required&quot;. Um corpo {} seria considerado válido, então a validação não detecta a ausência de campos essenciais.</p></div><div class="issue"><h3>oneOf ambíguo em Error.details</h3><p>As alternativas do oneOf compartilham o tipo &quot;array&quot;. Um valor que satisfaça mais de uma alternativa (por exemplo, um array vazio) torna o oneOf inválido.</p></div><div class="issue"><h3>Avisos permitidos pelo schema</h3><ul><li>$: propriedade documentada &quot;details&quot; não veio na resposta <span>(12: CT04, CT07, CT11, CT13, CT14, CT17, CT18, CT21, CT23, CT24, CT25, CT26)</span></li></ul></div><div class="issue"><h3><code>GET /health</code> → 503 não executado</h3><p>Só ocorre com o banco em memória indisponível, situação que a API não permite provocar sem alteração de código. O schema é o mesmo do 200 (Health).</p></div></div>
+</div></section>
+
+<section class="band" id="criterio" style="padding-top:0"><div class="wrap">
+  <h2>Como cada resposta foi julgada</h2>
+  <div class="crit">
+    <div>
+      <p>Para cada combinação operação × status code documentada, uma requisição provocou aquele status (usando os dados de <code>src/database/seed.json</code>) e o corpo foi validado contra o schema do Swagger, com <code>$ref</code> resolvido.</p>
+      <ul>
+        <li><b>Verificado:</b> status code, <code>Content-Type: application/json</code>, <code>type</code> (inteiro × número), <code>enum</code>, <code>format</code> (<code>date-time</code>, <code>email</code>), <code>oneOf</code>, <code>items</code>, <code>required</code>, <code>additionalProperties</code>.</li>
+        <li><b>Erro:</b> a resposta viola o schema, e o teste falha.</li>
+        <li><b>Aviso:</b> diferença que o schema permite, como uma propriedade documentada que não veio.</li>
+      </ul>
+    </div>
+    <div class="run">Para gerar um novo relatório, com a API em execução:
+      <pre>npm run test:schema</pre>
+      <p style="margin:12px 0 0;color:var(--mute)">Os testes criam um usuário, um produto e uma compra no banco em memória, que volta ao estado inicial ao reiniciar a API. Tokens JWT são omitidos dos relatórios.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band tests" id="testes" style="padding-top:0"><div class="wrap">
+  <h2>27 combinações, uma por linha</h2>
+  <p style="margin:-4px 0 16px;color:var(--mute)">Abra uma linha para ver a requisição enviada, o JSON Schema esperado, o JSON recebido e os erros identificados.</p>
+  <div id="list"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">Execução iniciada em 03/12/2026 às 00:42 · http://localhost:3000 · <a href="../../../index.html">Ver todos os relatórios</a></div></footer>
+
+<script type="application/json" id="data">{"meta":{"startedAt":"2026-12-03T00:42:42.165Z","finishedAt":"2026-12-03T00:42:42.165Z","baseUrl":"http://localhost:3000","spec":"docs/swagger.json","operations":[{"method":"GET","path":"/health","statuses":[200,503]},{"method":"POST","path":"/auth/register","statuses":[201,400,409]},{"method":"POST","path":"/auth/login","statuses":[200,400,401]},{"method":"GET","path":"/products","statuses":[200]},{"method":"POST","path":"/products","statuses":[201,400,401]},{"method":"GET","path":"/products/{id}","statuses":[200,400,404]},{"method":"POST","path":"/purchases","statuses":[201,400,401,404,422]},{"method":"GET","path":"/purchases","statuses":[200,401]},{"method":"GET","path":"/purchases/{id}","statuses":[200,400,401,403,404]}],"specNotes":[{"title":"Schemas de resposta sem propriedades obrigatórias (required)","text":"Health, User, Error, LoginResponse, Product, Purchase, PurchaseItem não declaram \"required\". Um corpo {} seria considerado válido, então a validação não detecta a ausência de campos essenciais."},{"title":"oneOf ambíguo em Error.details","text":"As alternativas do oneOf compartilham o tipo \"array\". Um valor que satisfaça mais de uma alternativa (por exemplo, um array vazio) torna o oneOf inválido."}],"skipped":[{"operation":"GET /health","status":503,"reason":"Só ocorre com o banco em memória indisponível, situação que a API não permite provocar sem alteração de código. O schema é o mesmo do 200 (Health)."}]},"results":[{"id":"CT01","operation":"GET /health","expectedStatus":200,"request":{"method":"GET","url":"http://localhost:3000/health","headers":{}},"expectedSchema":{"type":"object","properties":{"status":{"type":"string","enum":["UP","DOWN"]},"timestamp":{"type":"string","format":"date-time"},"uptimeSeconds":{"type":"integer"},"checks":{"type":"object","properties":{"database":{"type":"object","properties":{"status":{"type":"string"},"users":{"type":"integer"},"products":{"type":"integer"},"purchases":{"type":"integer"}}},"memory":{"type":"object","properties":{"rssMB":{"type":"number"},"heapUsedMB":{"type":"number"}}}}}}},"response":{"status":200,"contentType":"application/json; charset=utf-8","body":{"status":"UP","timestamp":"2026-12-03T00:42:42.165Z","uptimeSeconds":87,"checks":{"database":{"status":"UP","users":3,"products":6,"purchases":3},"memory":{"rssMB":64.8,"heapUsedMB":11.3}}}},"errors":[],"warnings":[],"result":"PASSOU"},{"id":"CT02","operation":"POST /auth/register","expectedStatus":201,"request":{"method":"POST","url":"http://localhost:3000/auth/register","headers":{"Content-Type":"application/json"},"body":{"name":"Ana Costa","email":"ana.1796258562164@email.com","password":"123456"}},"expectedSchema":{"type":"object","properties":{"id":{"type":"integer","example":1},"name":{"type":"string","example":"Julio de Lima"},"email":{"type":"string","example":"julio@email.com"},"createdAt":{"type":"string","format":"date-time"}}},"response":{"status":201,"contentType":"application/json; charset=utf-8","body":{"id":4,"name":"Ana Costa","email":"ana.1796258562164@email.com","createdAt":"2026-12-03T00:42:42.240Z"}},"errors":[],"warnings":[],"result":"PASSOU"},{"id":"CT03","operation":"POST /auth/register","expectedStatus":400,"request":{"method":"POST","url":"http://localhost:3000/auth/register","headers":{"Content-Type":"application/json"},"body":{"name":"A","email":"email-invalido","password":"1"}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":400,"contentType":"application/json; charset=utf-8","body":{"error":"ValidationError","message":"Dados de cadastro inválidos","details":["name é obrigatório e deve ter ao menos 2 caracteres","email é obrigatório e deve ser válido","password é obrigatório e deve ter ao menos 6 caracteres"]}},"errors":[],"warnings":[],"result":"PASSOU"},{"id":"CT04","operation":"POST /auth/register","expectedStatus":409,"request":{"method":"POST","url":"http://localhost:3000/auth/register","headers":{"Content-Type":"application/json"},"body":{"name":"Julio de Lima","email":"julio@email.com","password":"123456"}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":409,"contentType":"application/json; charset=utf-8","body":{"error":"ConflictError","message":"Já existe um usuário cadastrado com este email"}},"errors":[],"warnings":["$: propriedade documentada \"details\" não veio na resposta"],"result":"PASSOU"},{"id":"CT05","operation":"POST /auth/login","expectedStatus":200,"request":{"method":"POST","url":"http://localhost:3000/auth/login","headers":{"Content-Type":"application/json"},"body":{"email":"julio@email.com","password":"123456"}},"expectedSchema":{"type":"object","properties":{"token":{"type":"string"},"tokenType":{"type":"string","example":"Bearer"},"expiresIn":{"type":"string","example":"1h"},"user":{"type":"object","properties":{"id":{"type":"integer","example":1},"name":{"type":"string","example":"Julio de Lima"},"email":{"type":"string","example":"julio@email.com"},"createdAt":{"type":"string","format":"date-time"}}}}},"response":{"status":200,"contentType":"application/json; charset=utf-8","body":{"token":"eyJhbGciOiJI…(token JWT omitido)","tokenType":"Bearer","expiresIn":"1h","user":{"id":1,"name":"Julio de Lima","email":"julio@email.com","createdAt":"2026-12-03T00:41:15.658Z"}}},"errors":[],"warnings":[],"result":"PASSOU"},{"id":"CT06","operation":"POST /auth/login","expectedStatus":400,"request":{"method":"POST","url":"http://localhost:3000/auth/login","headers":{"Content-Type":"application/json"},"body":{"email":"julio@email.com"}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":400,"contentType":"application/json; charset=utf-8","body":{"error":"ValidationError","message":"Dados de login inválidos","details":["password é obrigatório"]}},"errors":[],"warnings":[],"result":"PASSOU"},{"id":"CT07","operation":"POST /auth/login","expectedStatus":401,"request":{"method":"POST","url":"http://localhost:3000/auth/login","headers":{"Content-Type":"application/json"},"body":{"email":"julio@email.com","password":"senhaerrada"}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":401,"contentType":"application/json; charset=utf-8","body":{"error":"UnauthorizedError","message":"Email ou senha inválidos"}},"errors":[],"warnings":["$: propriedade documentada \"details\" não veio na resposta"],"result":"PASSOU"},{"id":"CT08","operation":"GET /products","expectedStatus":200,"request":{"method":"GET","url":"http://localhost:3000/products","headers":{}},"expectedSchema":{"type":"array","items":{"type":"object","properties":{"id":{"type":"integer","example":1},"name":{"type":"string","example":"Notebook Dell Inspiron"},"description":{"type":"string"},"price":{"type":"number","example":4599.9},"stock":{"type":"integer","example":10},"createdAt":{"type":"string","format":"date-time"}}}},"response":{"status":200,"contentType":"application/json; charset=utf-8","body":[{"id":1,"name":"Notebook Dell Inspiron","description":"Notebook 15\" i7, 16GB RAM, 512GB SSD","price":4599.9,"stock":10,"createdAt":"2026-12-03T00:41:15.659Z"},{"id":2,"name":"Mouse Logitech MX Master 3","description":"Mouse sem fio ergonômico","price":549.9,"stock":25,"createdAt":"2026-12-03T00:41:15.659Z"},{"id":3,"name":"Teclado Mecânico Keychron K2","description":"Teclado mecânico sem fio, switch brown","price":699,"stock":15,"createdAt":"2026-12-03T00:41:15.659Z"},{"id":4,"name":"Monitor LG 27\" 4K","description":"Monitor IPS 27 polegadas UHD","price":2199,"stock":8,"createdAt":"2026-12-03T00:41:15.659Z"},{"id":5,"name":"Headset HyperX Cloud II","description":"Headset gamer com som surround 7.1","price":499.9,"stock":30,"createdAt":"2026-12-03T00:41:15.659Z"},{"id":6,"name":"Webcam Logitech C920","description":"Webcam Full HD 1080p","price":389.9,"stock":0,"createdAt":"2026-12-03T00:41:15.659Z"}]},"errors":[],"warnings":[],"result":"PASSOU"},{"id":"CT09","operation":"POST /products","expectedStatus":201,"request":{"method":"POST","url":"http://localhost:3000/products","headers":{"Content-Type":"application/json","Authorization":"Bearer \u003ctoken julio@email.com>"},"body":{"name":"Cadeira Gamer","description":"Cadeira ergonômica reclinável","price":1299.9,"stock":5}},"expectedSchema":{"type":"object","properties":{"id":{"type":"integer","example":1},"name":{"type":"string","example":"Notebook Dell Inspiron"},"description":{"type":"string"},"price":{"type":"number","example":4599.9},"stock":{"type":"integer","example":10},"createdAt":{"type":"string","format":"date-time"}}},"response":{"status":201,"contentType":"application/json; charset=utf-8","body":{"id":7,"name":"Cadeira Gamer","description":"Cadeira ergonômica reclinável","price":1299.9,"stock":5,"createdAt":"2026-12-03T00:42:42.397Z"}},"errors":[],"warnings":[],"result":"PASSOU"},{"id":"CT10","operation":"POST /products","expectedStatus":400,"request":{"method":"POST","url":"http://localhost:3000/products","headers":{"Content-Type":"application/json","Authorization":"Bearer \u003ctoken julio@email.com>"},"body":{"name":"","price":-1,"stock":"abc"}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":400,"contentType":"application/json; charset=utf-8","body":{"error":"ValidationError","message":"Dados de produto inválidos","details":["name é obrigatório","price deve ser um número maior que zero","stock deve ser um inteiro maior ou igual a zero"]}},"errors":[],"warnings":[],"result":"PASSOU"},{"id":"CT11","operation":"POST /products","expectedStatus":401,"request":{"method":"POST","url":"http://localhost:3000/products","headers":{"Content-Type":"application/json"},"body":{"name":"Cadeira Gamer","price":1299.9,"stock":5}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":401,"contentType":"application/json; charset=utf-8","body":{"error":"UnauthorizedError","message":"Token de autenticação não informado"}},"errors":[],"warnings":["$: propriedade documentada \"details\" não veio na resposta"],"result":"PASSOU"},{"id":"CT12","operation":"GET /products/{id}","expectedStatus":200,"request":{"method":"GET","url":"http://localhost:3000/products/1","headers":{}},"expectedSchema":{"type":"object","properties":{"id":{"type":"integer","example":1},"name":{"type":"string","example":"Notebook Dell Inspiron"},"description":{"type":"string"},"price":{"type":"number","example":4599.9},"stock":{"type":"integer","example":10},"createdAt":{"type":"string","format":"date-time"}}},"response":{"status":200,"contentType":"application/json; charset=utf-8","body":{"id":1,"name":"Notebook Dell Inspiron","description":"Notebook 15\" i7, 16GB RAM, 512GB SSD","price":4599.9,"stock":10,"createdAt":"2026-12-03T00:41:15.659Z"}},"errors":[],"warnings":[],"result":"PASSOU"},{"id":"CT13","operation":"GET /products/{id}","expectedStatus":400,"request":{"method":"GET","url":"http://localhost:3000/products/abc","headers":{}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":400,"contentType":"application/json; charset=utf-8","body":{"error":"ValidationError","message":"id deve ser um inteiro positivo"}},"errors":[],"warnings":["$: propriedade documentada \"details\" não veio na resposta"],"result":"PASSOU"},{"id":"CT14","operation":"GET /products/{id}","expectedStatus":404,"request":{"method":"GET","url":"http://localhost:3000/products/9999","headers":{}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":404,"contentType":"application/json; charset=utf-8","body":{"error":"NotFoundError","message":"Produto 9999 não encontrado"}},"errors":[],"warnings":["$: propriedade documentada \"details\" não veio na resposta"],"result":"PASSOU"},{"id":"CT15","operation":"POST /purchases","expectedStatus":201,"request":{"method":"POST","url":"http://localhost:3000/purchases","headers":{"Content-Type":"application/json","Authorization":"Bearer \u003ctoken julio@email.com>"},"body":{"items":[{"productId":2,"quantity":2},{"productId":3,"quantity":1}],"paymentMethod":"pix"}},"expectedSchema":{"type":"object","properties":{"id":{"type":"integer"},"userId":{"type":"integer"},"items":{"type":"array","items":{"type":"object","properties":{"productId":{"type":"integer"},"name":{"type":"string"},"unitPrice":{"type":"number"},"quantity":{"type":"integer"},"subtotal":{"type":"number"}}}},"total":{"type":"number","example":1099.8},"paymentMethod":{"type":"string","enum":["pix","credit_card","debit_card","boleto"]},"status":{"type":"string","example":"completed"},"createdAt":{"type":"string","format":"date-time"}}},"response":{"status":201,"contentType":"application/json; charset=utf-8","body":{"id":4,"userId":1,"items":[{"productId":2,"name":"Mouse Logitech MX Master 3","unitPrice":549.9,"quantity":2,"subtotal":1099.8},{"productId":3,"name":"Teclado Mecânico Keychron K2","unitPrice":699,"quantity":1,"subtotal":699}],"total":1798.8,"paymentMethod":"pix","status":"completed","createdAt":"2026-12-03T00:42:42.407Z"}},"errors":[],"warnings":[],"result":"PASSOU"},{"id":"CT16","operation":"POST /purchases","expectedStatus":400,"request":{"method":"POST","url":"http://localhost:3000/purchases","headers":{"Content-Type":"application/json","Authorization":"Bearer \u003ctoken julio@email.com>"},"body":{"items":[],"paymentMethod":"dinheiro"}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":400,"contentType":"application/json; charset=utf-8","body":{"error":"ValidationError","message":"Dados de compra inválidos","details":["items deve ser uma lista com ao menos um produto","paymentMethod deve ser um de: pix, credit_card, debit_card, boleto"]}},"errors":[],"warnings":[],"result":"PASSOU"},{"id":"CT17","operation":"POST /purchases","expectedStatus":401,"request":{"method":"POST","url":"http://localhost:3000/purchases","headers":{"Content-Type":"application/json","Authorization":"Bearer token.invalido.123"},"body":{"items":[{"productId":2,"quantity":1}],"paymentMethod":"pix"}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":401,"contentType":"application/json; charset=utf-8","body":{"error":"UnauthorizedError","message":"Token inválido"}},"errors":[],"warnings":["$: propriedade documentada \"details\" não veio na resposta"],"result":"PASSOU"},{"id":"CT18","operation":"POST /purchases","expectedStatus":404,"request":{"method":"POST","url":"http://localhost:3000/purchases","headers":{"Content-Type":"application/json","Authorization":"Bearer \u003ctoken julio@email.com>"},"body":{"items":[{"productId":9999,"quantity":1}],"paymentMethod":"pix"}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":404,"contentType":"application/json; charset=utf-8","body":{"error":"NotFoundError","message":"Produto(s) não encontrado(s): 9999"}},"errors":[],"warnings":["$: propriedade documentada \"details\" não veio na resposta"],"result":"PASSOU"},{"id":"CT19","operation":"POST /purchases","expectedStatus":422,"request":{"method":"POST","url":"http://localhost:3000/purchases","headers":{"Content-Type":"application/json","Authorization":"Bearer \u003ctoken julio@email.com>"},"body":{"items":[{"productId":6,"quantity":1}],"paymentMethod":"pix"}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":422,"contentType":"application/json; charset=utf-8","body":{"error":"UnprocessableError","message":"Estoque insuficiente para um ou mais produtos","details":[{"productId":6,"requested":1,"available":0}]}},"errors":[],"warnings":[],"result":"PASSOU"},{"id":"CT20","operation":"GET /purchases","expectedStatus":200,"request":{"method":"GET","url":"http://localhost:3000/purchases","headers":{"Authorization":"Bearer \u003ctoken julio@email.com>"}},"expectedSchema":{"type":"array","items":{"type":"object","properties":{"id":{"type":"integer"},"userId":{"type":"integer"},"items":{"type":"array","items":{"type":"object","properties":{"productId":{"type":"integer"},"name":{"type":"string"},"unitPrice":{"type":"number"},"quantity":{"type":"integer"},"subtotal":{"type":"number"}}}},"total":{"type":"number","example":1099.8},"paymentMethod":{"type":"string","enum":["pix","credit_card","debit_card","boleto"]},"status":{"type":"string","example":"completed"},"createdAt":{"type":"string","format":"date-time"}}}},"response":{"status":200,"contentType":"application/json; charset=utf-8","body":[{"id":1,"userId":1,"items":[{"productId":1,"name":"Notebook Dell Inspiron","unitPrice":4599.9,"quantity":1,"subtotal":4599.9},{"productId":2,"name":"Mouse Logitech MX Master 3","unitPrice":549.9,"quantity":1,"subtotal":549.9}],"total":5149.8,"paymentMethod":"pix","status":"completed","createdAt":"2026-12-03T00:41:15.659Z"},{"id":2,"userId":1,"items":[{"productId":5,"name":"Headset HyperX Cloud II","unitPrice":499.9,"quantity":2,"subtotal":999.8}],"total":999.8,"paymentMethod":"credit_card","status":"completed","createdAt":"2026-12-03T00:41:15.659Z"},{"id":4,"userId":1,"items":[{"productId":2,"name":"Mouse Logitech MX Master 3","unitPrice":549.9,"quantity":2,"subtotal":1099.8},{"productId":3,"name":"Teclado Mecânico Keychron K2","unitPrice":699,"quantity":1,"subtotal":699}],"total":1798.8,"paymentMethod":"pix","status":"completed","createdAt":"2026-12-03T00:42:42.407Z"}]},"errors":[],"warnings":[],"result":"PASSOU"},{"id":"CT21","operation":"GET /purchases","expectedStatus":401,"request":{"method":"GET","url":"http://localhost:3000/purchases","headers":{}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":401,"contentType":"application/json; charset=utf-8","body":{"error":"UnauthorizedError","message":"Token de autenticação não informado"}},"errors":[],"warnings":["$: propriedade documentada \"details\" não veio na resposta"],"result":"PASSOU"},{"id":"CT22","operation":"GET /purchases/{id}","expectedStatus":200,"request":{"method":"GET","url":"http://localhost:3000/purchases/1","headers":{"Authorization":"Bearer \u003ctoken julio@email.com>"}},"expectedSchema":{"type":"object","properties":{"id":{"type":"integer"},"userId":{"type":"integer"},"items":{"type":"array","items":{"type":"object","properties":{"productId":{"type":"integer"},"name":{"type":"string"},"unitPrice":{"type":"number"},"quantity":{"type":"integer"},"subtotal":{"type":"number"}}}},"total":{"type":"number","example":1099.8},"paymentMethod":{"type":"string","enum":["pix","credit_card","debit_card","boleto"]},"status":{"type":"string","example":"completed"},"createdAt":{"type":"string","format":"date-time"}}},"response":{"status":200,"contentType":"application/json; charset=utf-8","body":{"id":1,"userId":1,"items":[{"productId":1,"name":"Notebook Dell Inspiron","unitPrice":4599.9,"quantity":1,"subtotal":4599.9},{"productId":2,"name":"Mouse Logitech MX Master 3","unitPrice":549.9,"quantity":1,"subtotal":549.9}],"total":5149.8,"paymentMethod":"pix","status":"completed","createdAt":"2026-12-03T00:41:15.659Z"}},"errors":[],"warnings":[],"result":"PASSOU"},{"id":"CT23","operation":"GET /purchases/{id}","expectedStatus":400,"request":{"method":"GET","url":"http://localhost:3000/purchases/abc","headers":{"Authorization":"Bearer \u003ctoken julio@email.com>"}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":400,"contentType":"application/json; charset=utf-8","body":{"error":"ValidationError","message":"id deve ser um inteiro positivo"}},"errors":[],"warnings":["$: propriedade documentada \"details\" não veio na resposta"],"result":"PASSOU"},{"id":"CT24","operation":"GET /purchases/{id}","expectedStatus":401,"request":{"method":"GET","url":"http://localhost:3000/purchases/1","headers":{}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":401,"contentType":"application/json; charset=utf-8","body":{"error":"UnauthorizedError","message":"Token de autenticação não informado"}},"errors":[],"warnings":["$: propriedade documentada \"details\" não veio na resposta"],"result":"PASSOU"},{"id":"CT25","operation":"GET /purchases/{id}","expectedStatus":403,"request":{"method":"GET","url":"http://localhost:3000/purchases/1","headers":{"Authorization":"Bearer \u003ctoken maria@email.com>"}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":403,"contentType":"application/json; charset=utf-8","body":{"error":"ForbiddenError","message":"Você não tem permissão para acessar esta compra"}},"errors":[],"warnings":["$: propriedade documentada \"details\" não veio na resposta"],"result":"PASSOU"},{"id":"CT26","operation":"GET /purchases/{id}","expectedStatus":404,"request":{"method":"GET","url":"http://localhost:3000/purchases/9999","headers":{"Authorization":"Bearer \u003ctoken julio@email.com>"}},"expectedSchema":{"type":"object","properties":{"error":{"type":"string","example":"ValidationError"},"message":{"type":"string","example":"Dados de compra inválidos"},"details":{"oneOf":[{"type":"array","items":{"type":"string"}},{"type":"array","items":{"type":"object"}}]}}},"response":{"status":404,"contentType":"application/json; charset=utf-8","body":{"error":"NotFoundError","message":"Compra 9999 não encontrada"}},"errors":[],"warnings":["$: propriedade documentada \"details\" não veio na resposta"],"result":"PASSOU"}]}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const R = D.results, M = D.meta;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const skips = (M.skipped || []).map((k, i) => ({ id: 'NE' + String(i + 1).padStart(2, '0'), operation: k.operation, expectedStatus: k.status, reason: k.reason, skipped: true }));
+const all = [...R, ...skips];
+const state = (t) => t.skipped ? 'skip' : t.errors.length ? 'fail' : t.warnings.length ? 'warn' : 'pass';
+const label = { pass: 'Passou', warn: 'Passou, com aviso', fail: 'Falhou', skip: 'Não executado' };
+const anchor = (t) => t.id.toLowerCase();
+
+let ops = (M.operations || []).map((o) => [o.method, o.path]);
+if (!ops.length) ops = [...new Set(all.map((t) => t.operation))].map((o) => o.split(' '));
+const codes = [...new Set(((M.operations || []).length ? M.operations.flatMap((o) => o.statuses) : all.map((t) => t.expectedStatus)))].sort((a, b) => a - b);
+const find = (m, p, c) => all.find((t) => t.operation === m + ' ' + p && t.expectedStatus === c);
+const documented = (m, p, c) => { const o = (M.operations || []).find((x) => x.method === m && x.path === p); return o ? o.statuses.includes(c) : !!find(m, p, c); };
+
+document.getElementById('mx').innerHTML =
+  '<thead><tr><th class="op" scope="col">Operação</th>' + codes.map((c) => '<th scope="col">' + c + '</th>').join('') + '</tr></thead><tbody>' +
+  ops.map(([m, p]) => '<tr><td class="op"><em>' + esc(m) + '</em><code>' + esc(p) + '</code></td>' + codes.map((c) => {
+    const t = find(m, p, c);
+    if (!t) return documented(m, p, c) ? '<td class="c skip" title="Documentado, sem teste"></td>' : '<td class="c none" aria-label="não documentado"></td>';
+    const s = state(t);
+    return '<td class="c ' + s + '"><a href="#' + anchor(t) + '" title="' + esc(t.id + ': ' + label[s]) + '">' + (s === 'skip' ? '—' : esc(t.id.slice(2))) + '</a></td>';
+  }).join('') + '</tr>').join('') + '</tbody>';
+
+const block = (title, sub, obj, full) => {
+  const text = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2);
+  return '<div class="part' + (full ? ' full' : '') + '"><h3>' + title + ' <span>' + esc(sub) + ' <button class="copy" type="button">Copiar</button></span></h3><pre class="j">' + esc(text) + '</pre></div>';
+};
+document.getElementById('list').innerHTML = all.map((t) => {
+  const s = state(t);
+  const head = '<summary><span class="sid">' + esc(t.id) + '</span><span class="sop"><code>' + esc(t.operation) + '</code></span><span class="sst">esperado ' + t.expectedStatus + (t.response ? ' · recebido ' + t.response.status : '') + '</span><span class="badge b-' + s + '">' + label[s] + '</span></summary>';
+  if (t.skipped) return '<details id="' + anchor(t) + '">' + head + '<div class="body"><p>' + esc(t.reason) + '</p></div></details>';
+  const findings = (t.errors.length ? t.errors.map((e) => '<li class="e">Erro: ' + esc(e) + '</li>').join('') : '<li class="ok">Nenhum erro: a resposta está em conformidade com o schema.</li>') +
+    t.warnings.map((w) => '<li class="w">Aviso: ' + esc(w) + '</li>').join('');
+  return '<details id="' + anchor(t) + '">' + head + '<div class="body"><div class="parts">' +
+    block('1. Requisição enviada', t.request.method + ' ' + t.request.url, t.request, true) +
+    block('2. JSON Schema esperado', 'status ' + t.expectedStatus, t.expectedSchema) +
+    block('3. JSON recebido', 'status ' + t.response.status, t.response.body) +
+    '<div class="part full"><h3>4. Possíveis erros identificados</h3><ul class="find">' + findings + '</ul></div>' +
+    '</div></div></details>';
+}).join('');
+
+const openHash = () => {
+  const id = location.hash.slice(1);
+  const d = id && document.getElementById(id);
+  if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView({ block: 'start' }); }
+};
+window.addEventListener('hashchange', openHash);
+openHash();
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('.copy');
+  if (!b) return;
+  e.preventDefault();
+  const pre = b.closest('.part').querySelector('pre');
+  try { await navigator.clipboard.writeText(pre.textContent); b.textContent = 'Copiado'; }
+  catch { b.textContent = 'Selecione e copie'; }
+  setTimeout(() => { b.textContent = 'Copiar'; }, 1600);
+});
+}
+</script>
+</body>
+</html>

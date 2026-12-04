@@ -1,0 +1,1925 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório — Conformidade com JSON Schema — API de Compras</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;padding:32px;background:#f6f7f9;color:#1d2330}
+h1{margin:0 0 4px}.muted{color:#6b7280}
+.summary{display:flex;gap:12px;margin:20px 0}.tile{background:#fff;border-radius:10px;padding:14px 20px;box-shadow:0 1px 2px #0001;min-width:120px}.tile b{font-size:26px;display:block}
+table{border-collapse:collapse;background:#fff;width:100%;border-radius:10px;overflow:hidden;box-shadow:0 1px 2px #0001}
+th,td{padding:8px 12px;border-bottom:1px solid #eceef2;text-align:left;font-size:14px}th{background:#eef0f4}
+.badge{font-size:12px;padding:2px 8px;border-radius:999px;font-weight:600;color:#fff}.badge.ok{background:#15803d}.badge.fail{background:#b91c1c}.badge.skip{background:#6b7280}
+.card{background:#fff;border-radius:10px;padding:16px 20px;margin:18px 0;box-shadow:0 1px 2px #0001;border-left:5px solid #15803d}.card.fail{border-left-color:#b91c1c}.card.skip{border-left-color:#9ca3af}
+.card h3{margin:0 0 10px;font-size:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}h4{margin:6px 0;font-size:13px;text-transform:uppercase;color:#4b5563}
+pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;font-size:12px;overflow:auto;max-height:360px;margin:0}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.summary{flex-wrap:wrap}}.errs li{color:#b91c1c}.warns li{color:#92400e}
+</style></head><body>
+<h1>Conformidade das respostas com o JSON Schema</h1>
+<p class="muted">API de Compras · http://localhost:3000 · Swagger: src/docs/swagger.json · Executado em 04/12/2026, 23:42:18</p>
+<div class="summary"><div class="tile"><b>27</b>verificações</div><div class="tile"><b style="color:#15803d">26</b>passaram</div><div class="tile"><b style="color:#b91c1c">0</b>falharam</div><div class="tile"><b style="color:#6b7280">1</b>não executadas</div></div>
+<p class="muted">Escopo: uma verificação por combinação operação (verbo + endpoint) × status code documentado no Swagger. Apenas conformidade de schema; nenhuma outra técnica de teste aplicada. "Observações" listam propriedades não documentadas ou ausentes que o schema permite (sem <code>required</code>/<code>additionalProperties</code>), e não contam como falha.</p>
+<section class="card skip"><h3>Possíveis problemas no próprio JSON Schema do Swagger</h3><ul class="warns">
+<li>Nenhum schema de resposta (Error, Health, User, LoginResponse, Product, Purchase, PurchaseItem) declara <code>required</code>: um corpo <code>{}</code> seria aceito como válido, então a ausência de campos essenciais (ex.: <code>token</code> no login, <code>id</code> no produto) não seria detectada.</li>
+<li>Nenhum schema declara <code>additionalProperties: false</code>: campos extras indevidos (ex.: <code>password</code> em User) também não seriam detectados.</li>
+<li><code>Error.details</code> usa <code>oneOf</code> com duas alternativas do tipo array; um array vazio (<code>[]</code>) satisfaz ambas e, portanto, viola o <code>oneOf</code>. Nesta execução isso não ocorreu.</li>
+<li>O status 503 de <code>GET /health</code> não pôde ser verificado sem degradar a API (CT02).</li>
+</ul></section>
+<table><thead><tr><th>ID</th><th>Operação</th><th>Status esperado</th><th>Status recebido</th><th>Resultado</th><th>Erros</th><th>Observações</th></tr></thead><tbody>
+<tr><td><a href="#CT01">CT01</a></td><td><b>GET</b> /health</td><td>200</td><td>200</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT02">CT02</a></td><td><b>GET</b> /health</td><td>503</td><td>—</td><td><span class="badge skip">NÃO EXECUTADO</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT03">CT03</a></td><td><b>POST</b> /auth/register</td><td>201</td><td>201</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT04">CT04</a></td><td><b>POST</b> /auth/register</td><td>400</td><td>400</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT05">CT05</a></td><td><b>POST</b> /auth/register</td><td>409</td><td>409</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>1</td></tr><tr><td><a href="#CT06">CT06</a></td><td><b>POST</b> /auth/login</td><td>200</td><td>200</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT07">CT07</a></td><td><b>POST</b> /auth/login</td><td>400</td><td>400</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT08">CT08</a></td><td><b>POST</b> /auth/login</td><td>401</td><td>401</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>1</td></tr><tr><td><a href="#CT09">CT09</a></td><td><b>GET</b> /products</td><td>200</td><td>200</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT10">CT10</a></td><td><b>POST</b> /products</td><td>201</td><td>201</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT11">CT11</a></td><td><b>POST</b> /products</td><td>400</td><td>400</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT12">CT12</a></td><td><b>POST</b> /products</td><td>401</td><td>401</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>1</td></tr><tr><td><a href="#CT13">CT13</a></td><td><b>GET</b> /products/{id}</td><td>200</td><td>200</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT14">CT14</a></td><td><b>GET</b> /products/{id}</td><td>400</td><td>400</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>1</td></tr><tr><td><a href="#CT15">CT15</a></td><td><b>GET</b> /products/{id}</td><td>404</td><td>404</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>1</td></tr><tr><td><a href="#CT16">CT16</a></td><td><b>POST</b> /purchases</td><td>201</td><td>201</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT17">CT17</a></td><td><b>POST</b> /purchases</td><td>400</td><td>400</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT18">CT18</a></td><td><b>POST</b> /purchases</td><td>401</td><td>401</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>1</td></tr><tr><td><a href="#CT19">CT19</a></td><td><b>POST</b> /purchases</td><td>404</td><td>404</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>1</td></tr><tr><td><a href="#CT20">CT20</a></td><td><b>POST</b> /purchases</td><td>422</td><td>422</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT21">CT21</a></td><td><b>GET</b> /purchases</td><td>200</td><td>200</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT22">CT22</a></td><td><b>GET</b> /purchases</td><td>401</td><td>401</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>1</td></tr><tr><td><a href="#CT23">CT23</a></td><td><b>GET</b> /purchases/{id}</td><td>200</td><td>200</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>0</td></tr><tr><td><a href="#CT24">CT24</a></td><td><b>GET</b> /purchases/{id}</td><td>400</td><td>400</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>1</td></tr><tr><td><a href="#CT25">CT25</a></td><td><b>GET</b> /purchases/{id}</td><td>401</td><td>401</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>1</td></tr><tr><td><a href="#CT26">CT26</a></td><td><b>GET</b> /purchases/{id}</td><td>403</td><td>403</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>1</td></tr><tr><td><a href="#CT27">CT27</a></td><td><b>GET</b> /purchases/{id}</td><td>404</td><td>404</td><td><span class="badge ok">PASSOU</span></td><td>0</td><td>1</td></tr>
+</tbody></table>
+
+  <section class="card ok" id="CT01">
+    <h3>CT01 — <b>GET</b> /health → 200 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/health
+</pre></div>
+      <div><h4>2) JSON Schema esperado (status 200)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "UP",
+        "DOWN"
+      ]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "uptimeSeconds": {
+      "type": "integer"
+    },
+    "checks": {
+      "type": "object",
+      "properties": {
+        "database": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string"
+            },
+            "users": {
+              "type": "integer"
+            },
+            "products": {
+              "type": "integer"
+            },
+            "purchases": {
+              "type": "integer"
+            }
+          }
+        },
+        "memory": {
+          "type": "object",
+          "properties": {
+            "rssMB": {
+              "type": "number"
+            },
+            "heapUsedMB": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 200)</h4><pre>{
+  "status": "UP",
+  "timestamp": "2026-12-04T23:42:18.580Z",
+  "uptimeSeconds": 6735,
+  "checks": {
+    "database": {
+      "status": "UP",
+      "users": 11,
+      "products": 14,
+      "purchases": 11
+    },
+    "memory": {
+      "rssMB": 29.8,
+      "heapUsedMB": 12.2
+    }
+  }
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card skip" id="CT02">
+    <h3>CT02 — <b>GET</b> /health → 503 <span class="badge skip">NÃO EXECUTADO</span></h3>
+    <p class="muted"><b>Motivo:</b> Status só ocorre com a API degradada; reproduzi-lo exigiria derrubar/alterar o banco, o que está fora do escopo (apenas verificação de schema).</p>
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><p class="muted">Não enviada.</p></div>
+      <div><h4>2) JSON Schema esperado (status 503)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "UP",
+        "DOWN"
+      ]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "uptimeSeconds": {
+      "type": "integer"
+    },
+    "checks": {
+      "type": "object",
+      "properties": {
+        "database": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string"
+            },
+            "users": {
+              "type": "integer"
+            },
+            "products": {
+              "type": "integer"
+            },
+            "purchases": {
+              "type": "integer"
+            }
+          }
+        },
+        "memory": {
+          "type": "object",
+          "properties": {
+            "rssMB": {
+              "type": "number"
+            },
+            "heapUsedMB": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo </h4><p class="muted">—</p></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Não avaliado.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT03">
+    <h3>CT03 — <b>POST</b> /auth/register → 201 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  "name": "Teste Schema",
+  "email": "schema.1796427738578@email.com",
+  "password": "&lt;omitido&gt;"
+}</pre></div>
+      <div><h4>2) JSON Schema esperado (status 201)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "example": 1
+    },
+    "name": {
+      "type": "string",
+      "example": "Julio de Lima"
+    },
+    "email": {
+      "type": "string",
+      "example": "julio@email.com"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 201)</h4><pre>{
+  "id": 12,
+  "name": "Teste Schema",
+  "email": "schema.1796427738578@email.com",
+  "createdAt": "2026-12-04T23:42:18.655Z"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT04">
+    <h3>CT04 — <b>POST</b> /auth/register → 400 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  "email": "semnome.1796427738578@email.com"
+}</pre></div>
+      <div><h4>2) JSON Schema esperado (status 400)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 400)</h4><pre>{
+  "error": "ValidationError",
+  "message": "Dados de cadastro inválidos",
+  "details": [
+    "name é obrigatório e deve ter ao menos 2 caracteres",
+    "password é obrigatório e deve ter ao menos 6 caracteres"
+  ]
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT05">
+    <h3>CT05 — <b>POST</b> /auth/register → 409 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  "name": "Julio de Lima",
+  "email": "julio@email.com",
+  "password": "&lt;omitido&gt;"
+}</pre></div>
+      <div><h4>2) JSON Schema esperado (status 409)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 409)</h4><pre>{
+  "error": "ConflictError",
+  "message": "Já existe um usuário cadastrado com este email"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        <p><b>Observações (não violam o schema):</b></p><ul class="warns"><li>$: propriedades do schema ausentes na resposta (não obrigatórias): details</li></ul>
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT06">
+    <h3>CT06 — <b>POST</b> /auth/login → 200 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria@email.com",
+  "password": "&lt;omitido&gt;"
+}</pre></div>
+      <div><h4>2) JSON Schema esperado (status 200)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "token": {
+      "type": "string"
+    },
+    "tokenType": {
+      "type": "string",
+      "example": "Bearer"
+    },
+    "expiresIn": {
+      "type": "string",
+      "example": "1h"
+    },
+    "user": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "example": 1
+        },
+        "name": {
+          "type": "string",
+          "example": "Julio de Lima"
+        },
+        "email": {
+          "type": "string",
+          "example": "julio@email.com"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 200)</h4><pre>{
+  "token": "&lt;omitido&gt;",
+  "tokenType": "Bearer",
+  "expiresIn": "1h",
+  "user": {
+    "id": 2,
+    "name": "Maria Silva",
+    "email": "maria@email.com",
+    "createdAt": "2026-12-04T21:50:04.065Z"
+  }
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT07">
+    <h3>CT07 — <b>POST</b> /auth/login → 400 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria@email.com"
+}</pre></div>
+      <div><h4>2) JSON Schema esperado (status 400)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 400)</h4><pre>{
+  "error": "ValidationError",
+  "message": "Dados de login inválidos",
+  "details": [
+    "password é obrigatório"
+  ]
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT08">
+    <h3>CT08 — <b>POST</b> /auth/login → 401 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria@email.com",
+  "password": "&lt;omitido&gt;"
+}</pre></div>
+      <div><h4>2) JSON Schema esperado (status 401)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 401)</h4><pre>{
+  "error": "UnauthorizedError",
+  "message": "Email ou senha inválidos"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        <p><b>Observações (não violam o schema):</b></p><ul class="warns"><li>$: propriedades do schema ausentes na resposta (não obrigatórias): details</li></ul>
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT09">
+    <h3>CT09 — <b>GET</b> /products → 200 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/products
+</pre></div>
+      <div><h4>2) JSON Schema esperado (status 200)</h4><pre>{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "example": 1
+      },
+      "name": {
+        "type": "string",
+        "example": "Notebook Dell Inspiron"
+      },
+      "description": {
+        "type": "string"
+      },
+      "price": {
+        "type": "number",
+        "example": 4599.9
+      },
+      "stock": {
+        "type": "integer",
+        "example": 10
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 200)</h4><pre>[
+  {
+    "id": 1,
+    "name": "Notebook Dell Inspiron",
+    "description": "Notebook 15\" i7, 16GB RAM, 512GB SSD",
+    "price": 4599.9,
+    "stock": 10,
+    "createdAt": "2026-12-04T21:50:04.133Z"
+  },
+  {
+    "id": 2,
+    "name": "Mouse Logitech MX Master 3",
+    "description": "Mouse sem fio ergonômico",
+    "price": 549.9,
+    "stock": 17,
+    "createdAt": "2026-12-04T21:50:04.133Z"
+  },
+  {
+    "id": 3,
+    "name": "Teclado Mecânico Keychron K2",
+    "description": "Teclado mecânico sem fio, switch brown",
+    "price": 699,
+    "stock": 7,
+    "createdAt": "2026-12-04T21:50:04.133Z"
+  },
+  {
+    "id": 4,
+    "name": "Monitor LG 27\" 4K",
+    "description": "Monitor IPS 27 polegadas UHD",
+    "price": 2199,
+    "stock": 8,
+    "createdAt": "2026-12-04T21:50:04.133Z"
+  },
+  {
+    "id": 5,
+    "name": "Headset HyperX Cloud II",
+    "description": "Headset gamer com som surround 7.1",
+    "price": 499.9,
+    "stock": 30,
+    "createdAt": "2026-12-04T21:50:04.133Z"
+  },
+  {
+    "id": 6,
+    "name": "Webcam Logitech C920",
+    "description": "Webcam Full HD 1080p",
+    "price": 389.9,
+    "stock": 0,
+    "createdAt": "2026-12-04T21:50:04.133Z"
+  },
+  {
+    "id": 7,
+    "name": "Cadeira Gamer 1796427058497",
+    "description": "Cadeira ergonômica reclinável",
+    "price": 1299.9,
+    "stock": 5,
+    "createdAt": "2026-12-04T23:30:58.736Z"
+  },
+  {
+    "id": 8,
+    "name": "Cadeira Gamer 1796427076886",
+    "description": "Cadeira ergonômica reclinável",
+    "price": 1299.9,
+    "stock": 5,
+    "createdAt": "2026-12-04T23:31:17.213Z"
+  },
+  {
+    "id": 9,
+    "name": "Cadeira Gamer 1796427083701",
+    "description": "Cadeira ergonômica reclinável",
+    "price": 1299.9,
+    "stock": 5,
+    "createdAt": "2026-12-04T23:31:23.940Z"
+  },
+  {
+    "id": 10,
+    "name": "Cadeira Gamer 1796427439787383",
+    "description": "Cadeira ergonômica reclinável",
+    "price": 1299.9,
+    "stock": 5,
+    "createdAt": "2026-12-04T23:37:19.789Z"
+  },
+  {
+    "id": 11,
+    "name": "Cadeira Gamer 179642744308867",
+    "description": "Cadeira ergonômica reclinável",
+    "price": 1299.9,
+    "stock": 5,
+    "createdAt": "2026-12-04T23:37:23.090Z"
+  },
+  {
+    "id": 12,
+    "name": "Cadeira Gamer 1796427449753124",
+    "description": "Cadeira ergonômica reclinável",
+    "price": 1299.9,
+    "stock": 5,
+    "createdAt": "2026-12-04T23:37:29.754Z"
+  },
+  {
+    "id": 13,
+    "name": "Cadeira Gamer 1796427462296621",
+    "description": "Cadeira ergonômica reclinável",
+    "price": 1299.9,
+    "stock": 5,
+    "createdAt": "2026-12-04T23:37:42.297Z"
+  },
+  {
+    "id": 14,
+    "name": "Cadeira Gamer 1796427473325237",
+    "description": "Cadeira ergonômica reclinável",
+    "price": 1299.9,
+    "stock": 5,
+    "createdAt": "2026-12-04T23:37:53.327Z"
+  }
+]</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT10">
+    <h3>CT10 — <b>POST</b> /products → 201 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/products
+Content-Type: application/json
+Authorization: Bearer &lt;token omitido&gt;
+
+{
+  "name": "Cadeira Gamer 1796427738578",
+  "description": "Cadeira ergonômica reclinável",
+  "price": 1299.9,
+  "stock": 5
+}</pre></div>
+      <div><h4>2) JSON Schema esperado (status 201)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "example": 1
+    },
+    "name": {
+      "type": "string",
+      "example": "Notebook Dell Inspiron"
+    },
+    "description": {
+      "type": "string"
+    },
+    "price": {
+      "type": "number",
+      "example": 4599.9
+    },
+    "stock": {
+      "type": "integer",
+      "example": 10
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 201)</h4><pre>{
+  "id": 15,
+  "name": "Cadeira Gamer 1796427738578",
+  "description": "Cadeira ergonômica reclinável",
+  "price": 1299.9,
+  "stock": 5,
+  "createdAt": "2026-12-04T23:42:18.809Z"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT11">
+    <h3>CT11 — <b>POST</b> /products → 400 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/products
+Content-Type: application/json
+Authorization: Bearer &lt;token omitido&gt;
+
+{
+  "description": "sem nome, preço e estoque"
+}</pre></div>
+      <div><h4>2) JSON Schema esperado (status 400)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 400)</h4><pre>{
+  "error": "ValidationError",
+  "message": "Dados de produto inválidos",
+  "details": [
+    "name é obrigatório",
+    "price deve ser um número maior que zero",
+    "stock deve ser um inteiro maior ou igual a zero"
+  ]
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT12">
+    <h3>CT12 — <b>POST</b> /products → 401 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/products
+Content-Type: application/json
+
+{
+  "name": "Sem token",
+  "price": 10,
+  "stock": 1
+}</pre></div>
+      <div><h4>2) JSON Schema esperado (status 401)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 401)</h4><pre>{
+  "error": "UnauthorizedError",
+  "message": "Token de autenticação não informado"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        <p><b>Observações (não violam o schema):</b></p><ul class="warns"><li>$: propriedades do schema ausentes na resposta (não obrigatórias): details</li></ul>
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT13">
+    <h3>CT13 — <b>GET</b> /products/{id} → 200 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/products/1
+</pre></div>
+      <div><h4>2) JSON Schema esperado (status 200)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "example": 1
+    },
+    "name": {
+      "type": "string",
+      "example": "Notebook Dell Inspiron"
+    },
+    "description": {
+      "type": "string"
+    },
+    "price": {
+      "type": "number",
+      "example": 4599.9
+    },
+    "stock": {
+      "type": "integer",
+      "example": 10
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 200)</h4><pre>{
+  "id": 1,
+  "name": "Notebook Dell Inspiron",
+  "description": "Notebook 15\" i7, 16GB RAM, 512GB SSD",
+  "price": 4599.9,
+  "stock": 10,
+  "createdAt": "2026-12-04T21:50:04.133Z"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT14">
+    <h3>CT14 — <b>GET</b> /products/{id} → 400 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/products/abc
+</pre></div>
+      <div><h4>2) JSON Schema esperado (status 400)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 400)</h4><pre>{
+  "error": "ValidationError",
+  "message": "id deve ser um inteiro positivo"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        <p><b>Observações (não violam o schema):</b></p><ul class="warns"><li>$: propriedades do schema ausentes na resposta (não obrigatórias): details</li></ul>
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT15">
+    <h3>CT15 — <b>GET</b> /products/{id} → 404 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/products/999999
+</pre></div>
+      <div><h4>2) JSON Schema esperado (status 404)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 404)</h4><pre>{
+  "error": "NotFoundError",
+  "message": "Produto 999999 não encontrado"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        <p><b>Observações (não violam o schema):</b></p><ul class="warns"><li>$: propriedades do schema ausentes na resposta (não obrigatórias): details</li></ul>
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT16">
+    <h3>CT16 — <b>POST</b> /purchases → 201 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/purchases
+Content-Type: application/json
+Authorization: Bearer &lt;token omitido&gt;
+
+{
+  "items": [
+    {
+      "productId": 2,
+      "quantity": 1
+    },
+    {
+      "productId": 3,
+      "quantity": 1
+    }
+  ],
+  "paymentMethod": "pix"
+}</pre></div>
+      <div><h4>2) JSON Schema esperado (status 201)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "userId": {
+      "type": "integer"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "number"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "subtotal": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "total": {
+      "type": "number",
+      "example": 1099.8
+    },
+    "paymentMethod": {
+      "type": "string",
+      "enum": [
+        "pix",
+        "credit_card",
+        "debit_card",
+        "boleto"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "example": "completed"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 201)</h4><pre>{
+  "id": 12,
+  "userId": 1,
+  "items": [
+    {
+      "productId": 2,
+      "name": "Mouse Logitech MX Master 3",
+      "unitPrice": 549.9,
+      "quantity": 1,
+      "subtotal": 549.9
+    },
+    {
+      "productId": 3,
+      "name": "Teclado Mecânico Keychron K2",
+      "unitPrice": 699,
+      "quantity": 1,
+      "subtotal": 699
+    }
+  ],
+  "total": 1248.9,
+  "paymentMethod": "pix",
+  "status": "completed",
+  "createdAt": "2026-12-04T23:42:18.821Z"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT17">
+    <h3>CT17 — <b>POST</b> /purchases → 400 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/purchases
+Content-Type: application/json
+Authorization: Bearer &lt;token omitido&gt;
+
+{
+  "items": [],
+  "paymentMethod": "pix"
+}</pre></div>
+      <div><h4>2) JSON Schema esperado (status 400)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 400)</h4><pre>{
+  "error": "ValidationError",
+  "message": "Dados de compra inválidos",
+  "details": [
+    "items deve ser uma lista com ao menos um produto"
+  ]
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT18">
+    <h3>CT18 — <b>POST</b> /purchases → 401 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/purchases
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "productId": 2,
+      "quantity": 1
+    }
+  ],
+  "paymentMethod": "pix"
+}</pre></div>
+      <div><h4>2) JSON Schema esperado (status 401)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 401)</h4><pre>{
+  "error": "UnauthorizedError",
+  "message": "Token de autenticação não informado"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        <p><b>Observações (não violam o schema):</b></p><ul class="warns"><li>$: propriedades do schema ausentes na resposta (não obrigatórias): details</li></ul>
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT19">
+    <h3>CT19 — <b>POST</b> /purchases → 404 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/purchases
+Content-Type: application/json
+Authorization: Bearer &lt;token omitido&gt;
+
+{
+  "items": [
+    {
+      "productId": 999999,
+      "quantity": 1
+    }
+  ],
+  "paymentMethod": "pix"
+}</pre></div>
+      <div><h4>2) JSON Schema esperado (status 404)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 404)</h4><pre>{
+  "error": "NotFoundError",
+  "message": "Produto(s) não encontrado(s): 999999"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        <p><b>Observações (não violam o schema):</b></p><ul class="warns"><li>$: propriedades do schema ausentes na resposta (não obrigatórias): details</li></ul>
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT20">
+    <h3>CT20 — <b>POST</b> /purchases → 422 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/purchases
+Content-Type: application/json
+Authorization: Bearer &lt;token omitido&gt;
+
+{
+  "items": [
+    {
+      "productId": 6,
+      "quantity": 1
+    }
+  ],
+  "paymentMethod": "pix"
+}</pre></div>
+      <div><h4>2) JSON Schema esperado (status 422)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 422)</h4><pre>{
+  "error": "UnprocessableError",
+  "message": "Estoque insuficiente para um ou mais produtos",
+  "details": [
+    {
+      "productId": 6,
+      "requested": 1,
+      "available": 0
+    }
+  ]
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT21">
+    <h3>CT21 — <b>GET</b> /purchases → 200 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/purchases
+Authorization: Bearer &lt;token omitido&gt;</pre></div>
+      <div><h4>2) JSON Schema esperado (status 200)</h4><pre>{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "userId": {
+        "type": "integer"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "productId": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "unitPrice": {
+              "type": "number"
+            },
+            "quantity": {
+              "type": "integer"
+            },
+            "subtotal": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "total": {
+        "type": "number",
+        "example": 1099.8
+      },
+      "paymentMethod": {
+        "type": "string",
+        "enum": [
+          "pix",
+          "credit_card",
+          "debit_card",
+          "boleto"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "example": "completed"
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 200)</h4><pre>[
+  {
+    "id": 1,
+    "userId": 1,
+    "items": [
+      {
+        "productId": 1,
+        "name": "Notebook Dell Inspiron",
+        "unitPrice": 4599.9,
+        "quantity": 1,
+        "subtotal": 4599.9
+      },
+      {
+        "productId": 2,
+        "name": "Mouse Logitech MX Master 3",
+        "unitPrice": 549.9,
+        "quantity": 1,
+        "subtotal": 549.9
+      }
+    ],
+    "total": 5149.8,
+    "paymentMethod": "pix",
+    "status": "completed",
+    "createdAt": "2026-12-04T21:50:04.133Z"
+  },
+  {
+    "id": 2,
+    "userId": 1,
+    "items": [
+      {
+        "productId": 5,
+        "name": "Headset HyperX Cloud II",
+        "unitPrice": 499.9,
+        "quantity": 2,
+        "subtotal": 999.8
+      }
+    ],
+    "total": 999.8,
+    "paymentMethod": "credit_card",
+    "status": "completed",
+    "createdAt": "2026-12-04T21:50:04.133Z"
+  },
+  {
+    "id": 4,
+    "userId": 1,
+    "items": [
+      {
+        "productId": 2,
+        "name": "Mouse Logitech MX Master 3",
+        "unitPrice": 549.9,
+        "quantity": 1,
+        "subtotal": 549.9
+      },
+      {
+        "productId": 3,
+        "name": "Teclado Mecânico Keychron K2",
+        "unitPrice": 699,
+        "quantity": 1,
+        "subtotal": 699
+      }
+    ],
+    "total": 1248.9,
+    "paymentMethod": "pix",
+    "status": "completed",
+    "createdAt": "2026-12-04T23:30:58.763Z"
+  },
+  {
+    "id": 5,
+    "userId": 1,
+    "items": [
+      {
+        "productId": 2,
+        "name": "Mouse Logitech MX Master 3",
+        "unitPrice": 549.9,
+        "quantity": 1,
+        "subtotal": 549.9
+      },
+      {
+        "productId": 3,
+        "name": "Teclado Mecânico Keychron K2",
+        "unitPrice": 699,
+        "quantity": 1,
+        "subtotal": 699
+      }
+    ],
+    "total": 1248.9,
+    "paymentMethod": "pix",
+    "status": "completed",
+    "createdAt": "2026-12-04T23:31:17.225Z"
+  },
+  {
+    "id": 6,
+    "userId": 1,
+    "items": [
+      {
+        "productId": 2,
+        "name": "Mouse Logitech MX Master 3",
+        "unitPrice": 549.9,
+        "quantity": 1,
+        "subtotal": 549.9
+      },
+      {
+        "productId": 3,
+        "name": "Teclado Mecânico Keychron K2",
+        "unitPrice": 699,
+        "quantity": 1,
+        "subtotal": 699
+      }
+    ],
+    "total": 1248.9,
+    "paymentMethod": "pix",
+    "status": "completed",
+    "createdAt": "2026-12-04T23:31:23.946Z"
+  },
+  {
+    "id": 7,
+    "userId": 1,
+    "items": [
+      {
+        "productId": 2,
+        "name": "Mouse Logitech MX Master 3",
+        "unitPrice": 549.9,
+        "quantity": 1,
+        "subtotal": 549.9
+      },
+      {
+        "productId": 3,
+        "name": "Teclado Mecânico Keychron K2",
+        "unitPrice": 699,
+        "quantity": 1,
+        "subtotal": 699
+      }
+    ],
+    "total": 1248.9,
+    "paymentMethod": "pix",
+    "status": "completed",
+    "createdAt": "2026-12-04T23:37:19.807Z"
+  },
+  {
+    "id": 8,
+    "userId": 1,
+    "items": [
+      {
+        "productId": 2,
+        "name": "Mouse Logitech MX Master 3",
+        "unitPrice": 549.9,
+        "quantity": 1,
+        "subtotal": 549.9
+      },
+      {
+        "productId": 3,
+        "name": "Teclado Mecânico Keychron K2",
+        "unitPrice": 699,
+        "quantity": 1,
+        "subtotal": 699
+      }
+    ],
+    "total": 1248.9,
+    "paymentMethod": "pix",
+    "status": "completed",
+    "createdAt": "2026-12-04T23:37:23.105Z"
+  },
+  {
+    "id": 9,
+    "userId": 1,
+    "items": [
+      {
+        "productId": 2,
+        "name": "Mouse Logitech MX Master 3",
+        "unitPrice": 549.9,
+        "quantity": 1,
+        "subtotal": 549.9
+      },
+      {
+        "productId": 3,
+        "name": "Teclado Mecânico Keychron K2",
+        "unitPrice": 699,
+        "quantity": 1,
+        "subtotal": 699
+      }
+    ],
+    "total": 1248.9,
+    "paymentMethod": "pix",
+    "status": "completed",
+    "createdAt": "2026-12-04T23:37:29.764Z"
+  },
+  {
+    "id": 10,
+    "userId": 1,
+    "items": [
+      {
+        "productId": 2,
+        "name": "Mouse Logitech MX Master 3",
+        "unitPrice": 549.9,
+        "quantity": 1,
+        "subtotal": 549.9
+      },
+      {
+        "productId": 3,
+        "name": "Teclado Mecânico Keychron K2",
+        "unitPrice": 699,
+        "quantity": 1,
+        "subtotal": 699
+      }
+    ],
+    "total": 1248.9,
+    "paymentMethod": "pix",
+    "status": "completed",
+    "createdAt": "2026-12-04T23:37:42.311Z"
+  },
+  {
+    "id": 11,
+    "userId": 1,
+    "items": [
+      {
+        "productId": 2,
+        "name": "Mouse Logitech MX Master 3",
+        "unitPrice": 549.9,
+        "quantity": 1,
+        "subtotal": 549.9
+      },
+      {
+        "productId": 3,
+        "name": "Teclado Mecânico Keychron K2",
+        "unitPrice": 699,
+        "quantity": 1,
+        "subtotal": 699
+      }
+    ],
+    "total": 1248.9,
+    "paymentMethod": "pix",
+    "status": "completed",
+    "createdAt": "2026-12-04T23:37:53.338Z"
+  },
+  {
+    "id": 12,
+    "userId": 1,
+    "items": [
+      {
+        "productId": 2,
+        "name": "Mouse Logitech MX Master 3",
+        "unitPrice": 549.9,
+        "quantity": 1,
+        "subtotal": 549.9
+      },
+      {
+        "productId": 3,
+        "name": "Teclado Mecânico Keychron K2",
+        "unitPrice": 699,
+        "quantity": 1,
+        "subtotal": 699
+      }
+    ],
+    "total": 1248.9,
+    "paymentMethod": "pix",
+    "status": "completed",
+    "createdAt": "2026-12-04T23:42:18.821Z"
+  }
+]</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT22">
+    <h3>CT22 — <b>GET</b> /purchases → 401 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/purchases
+</pre></div>
+      <div><h4>2) JSON Schema esperado (status 401)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 401)</h4><pre>{
+  "error": "UnauthorizedError",
+  "message": "Token de autenticação não informado"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        <p><b>Observações (não violam o schema):</b></p><ul class="warns"><li>$: propriedades do schema ausentes na resposta (não obrigatórias): details</li></ul>
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT23">
+    <h3>CT23 — <b>GET</b> /purchases/{id} → 200 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/purchases/1
+Authorization: Bearer &lt;token omitido&gt;</pre></div>
+      <div><h4>2) JSON Schema esperado (status 200)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "userId": {
+      "type": "integer"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "number"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "subtotal": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "total": {
+      "type": "number",
+      "example": 1099.8
+    },
+    "paymentMethod": {
+      "type": "string",
+      "enum": [
+        "pix",
+        "credit_card",
+        "debit_card",
+        "boleto"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "example": "completed"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 200)</h4><pre>{
+  "id": 1,
+  "userId": 1,
+  "items": [
+    {
+      "productId": 1,
+      "name": "Notebook Dell Inspiron",
+      "unitPrice": 4599.9,
+      "quantity": 1,
+      "subtotal": 4599.9
+    },
+    {
+      "productId": 2,
+      "name": "Mouse Logitech MX Master 3",
+      "unitPrice": 549.9,
+      "quantity": 1,
+      "subtotal": 549.9
+    }
+  ],
+  "total": 5149.8,
+  "paymentMethod": "pix",
+  "status": "completed",
+  "createdAt": "2026-12-04T21:50:04.133Z"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT24">
+    <h3>CT24 — <b>GET</b> /purchases/{id} → 400 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/purchases/abc
+Authorization: Bearer &lt;token omitido&gt;</pre></div>
+      <div><h4>2) JSON Schema esperado (status 400)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 400)</h4><pre>{
+  "error": "ValidationError",
+  "message": "id deve ser um inteiro positivo"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        <p><b>Observações (não violam o schema):</b></p><ul class="warns"><li>$: propriedades do schema ausentes na resposta (não obrigatórias): details</li></ul>
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT25">
+    <h3>CT25 — <b>GET</b> /purchases/{id} → 401 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/purchases/1
+</pre></div>
+      <div><h4>2) JSON Schema esperado (status 401)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 401)</h4><pre>{
+  "error": "UnauthorizedError",
+  "message": "Token de autenticação não informado"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        <p><b>Observações (não violam o schema):</b></p><ul class="warns"><li>$: propriedades do schema ausentes na resposta (não obrigatórias): details</li></ul>
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT26">
+    <h3>CT26 — <b>GET</b> /purchases/{id} → 403 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/purchases/3
+Authorization: Bearer &lt;token omitido&gt;</pre></div>
+      <div><h4>2) JSON Schema esperado (status 403)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 403)</h4><pre>{
+  "error": "ForbiddenError",
+  "message": "Você não tem permissão para acessar esta compra"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        <p><b>Observações (não violam o schema):</b></p><ul class="warns"><li>$: propriedades do schema ausentes na resposta (não obrigatórias): details</li></ul>
+      </div>
+    </div>
+  </section>
+  <section class="card ok" id="CT27">
+    <h3>CT27 — <b>GET</b> /purchases/{id} → 404 <span class="badge ok">PASSOU</span></h3>
+    
+    <div class="grid">
+      <div><h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/purchases/999999
+Authorization: Bearer &lt;token omitido&gt;</pre></div>
+      <div><h4>2) JSON Schema esperado (status 404)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "ValidationError"
+    },
+    "message": {
+      "type": "string",
+      "example": "Dados de compra inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}</pre></div>
+      <div><h4>3) JSON recebido no corpo (status 404)</h4><pre>{
+  "error": "NotFoundError",
+  "message": "Compra 999999 não encontrada"
+}</pre></div>
+      <div><h4>4) Possíveis erros identificados</h4>
+        <p class="muted">Nenhuma violação do schema.</p>
+        <p><b>Observações (não violam o schema):</b></p><ul class="warns"><li>$: propriedades do schema ausentes na resposta (não obrigatórias): details</li></ul>
+      </div>
+    </div>
+  </section>
+</body></html>

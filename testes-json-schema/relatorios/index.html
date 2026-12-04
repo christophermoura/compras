@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Histórico de relatórios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: arquivo de execuções, claro e ordenado
+   IDEA livro de registro: uma linha por execução, agrupada por ano e mês
+   PICTURE faixa de células por execução, um retângulo por teste, mostrando o resultado de relance
+   COLOUR berinjela #382C3F no topo, roxo #78578F para ações e falhas, lilás #A98DBB, lavanda #D7CFDD
+   TYPE Inter Tight 700 + Inter
+   LAYOUT anos como seções, meses à esquerda, execuções à direita; no celular tudo em uma coluna */
+
+:root{color-scheme:light dark;
+--primary:#78578F;--dark:#382C3F;--light:#A98DBB;--fundo:#D7CFDD;
+--bg:light-dark(#f6f3f8,#1d1621);--ink:light-dark(#382C3F,#eee8f2);--mute:light-dark(#62566b,#bcaec6);
+--rule:light-dark(#D7CFDD,#3a2f41);--panel:light-dark(#ebe5ef,#281f2d);--code:light-dark(#ffffff,#18121b);
+--accent:light-dark(#78578F,#A98DBB);
+--hd:#382C3F;--hdink:#ffffff;--hdmute:#D7CFDD;--hdrule:#54465c;--board:#2b2131}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:700;text-wrap:balance;max-width:24ch}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:16px;text-wrap:balance}
+h3{font-size:18px;font-weight:600}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{overflow-wrap:anywhere;font-size:.9em}
+a{color:var(--accent)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hd{background:var(--hd);color:var(--hdink);border-bottom:6px solid var(--primary)}
+.hd a{color:var(--hdmute)}
+.meta{color:var(--hdmute);font-size:14px;margin:0 0 14px}
+.lede{color:var(--hdmute);max-width:62ch;margin:14px 0 0;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--hdrule)}
+.figs div{padding:12px 12px 0 0;border-right:1px solid var(--hdrule)}
+.figs div:nth-child(3n){border-right:0}
+.figs div:nth-child(n+4){border-top:1px solid var(--hdrule);margin-top:12px}
+.figs b{display:block;font:700 clamp(26px,3.4vw,40px)/1 "Inter Tight",Inter,sans-serif;white-space:nowrap}
+.figs span{font-size:13px;color:var(--hdmute)}
+.figs .hl b{color:var(--light)}
+.scroll{overflow-x:auto}
+.badge{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;display:inline-block}
+.b-pass{background:var(--fundo);color:var(--dark)}
+.b-warn{background:var(--fundo);color:var(--dark);box-shadow:inset 0 -3px 0 var(--primary)}
+.b-fail{background:var(--primary);color:#fff}
+.b-skip{border:1.5px dashed var(--light);color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:13px;color:var(--hdmute)}
+.legend i{display:inline-block;width:18px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.l-pass{background:var(--fundo)}.l-warn{background:var(--fundo);box-shadow:inset 0 -4px 0 var(--primary)}.l-fail{background:var(--primary)}.l-skip{border:2px dashed var(--light)}.l-none{border:1px dashed #6b5a75}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+.nav a{flex:none;padding:14px 12px;text-decoration:none;font-weight:500;font-size:15px;color:var(--mute)}
+.nav a:hover{color:var(--ink)}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:900px){.nav{position:static}}
+@media(max-width:600px){.figs b{font-size:26px}}
+
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.year{margin-bottom:40px}
+.year>h2{display:flex;align-items:baseline;gap:12px;border-bottom:3px solid var(--primary);padding-bottom:10px}
+.year>h2 span{font:500 15px Inter,sans-serif;color:var(--mute);letter-spacing:0}
+.month{display:grid;grid-template-columns:11em minmax(0,1fr);gap:24px;padding:18px 0;border-bottom:1px solid var(--rule)}
+.month h3{font-size:22px;text-transform:capitalize}
+.month h3 small{display:block;font:400 14px Inter,sans-serif;color:var(--mute);margin-top:4px;text-transform:none}
+.runs{list-style:none;margin:0;padding:0}
+.runs li{display:grid;grid-template-columns:9.5em minmax(0,1fr) max-content max-content;gap:16px;align-items:center;padding:10px 0;border-top:1px solid var(--rule)}
+.runs li:first-child{border-top:0;padding-top:0}
+.when b{display:block;font-weight:600}
+.when span{font-size:14px;color:var(--mute)}
+.strip{display:flex;flex-wrap:wrap;gap:3px}
+.strip i{width:12px;height:22px;border-radius:2px}
+.strip .pass{background:var(--fundo)}
+.strip .warn{background:var(--fundo);box-shadow:inset 0 -5px 0 var(--primary)}
+.strip .fail{background:var(--primary)}
+.strip .skip{border:1.5px dashed var(--light)}
+.counts{font-size:14px;color:var(--mute);white-space:nowrap}
+.counts b{color:var(--ink)}
+.links{display:flex;gap:8px}
+.links a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--light);text-decoration:none;font-weight:500;font-size:14px;white-space:nowrap}
+.links a.main{background:var(--primary);border-color:var(--primary);color:#fff}
+.links a:hover{border-color:var(--primary)}
+.links a:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.empty{background:var(--panel);border-left:4px solid var(--primary);padding:16px;border-radius:6px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.month{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media(max-width:640px){.runs li{grid-template-columns:minmax(0,1fr) max-content;row-gap:8px}.strip{grid-column:1/-1;grid-row:2}.counts{grid-column:1;grid-row:3}.links{grid-column:2;grid-row:1}}
+
+</style>
+</head>
+<body>
+<header class="hd band"><div class="wrap"><div class="top">
+  <div>
+    <p class="meta">API de Compras · Testes de JSON Schema contra src/docs/swagger.json</p>
+    <h1>Última execução: todas as 26 respostas seguem o Swagger</h1>
+    <p class="lede">Histórico dos relatórios finais, do mais recente para o mais antigo, agrupados por ano e mês. Cada faixa mostra um retângulo por combinação operação × status code.</p>
+  </div>
+  <div class="figs"><div class=""><b>1</b><span>execução registrada</span></div><div class=""><b>1</b><span>mês com relatórios</span></div><div class="hl"><b>26/26</b><span>aprovados na última</span></div></div>
+</div>
+<div class="legend"><span><i class="l-pass"></i>Passou</span><span><i class="l-warn"></i>Passou com aviso</span><span><i class="l-fail"></i>Falhou</span><span><i class="l-skip"></i>Não executado</span></div>
+</div></header>
+
+<main class="band"><div class="wrap"><section class="year" id="ano-2026">
+      <h2>2026 <span>1 execução</span></h2>
+      <div class="month" id="ano-2026-12">
+        <h3>dezembro<small>1 relatório</small></h3>
+        <ul class="runs"><li>
+      <div class="when"><b>03/12/2026</b><span>00:42 · localhost:3000</span></div>
+      <div class="strip" aria-label="26 de 26 aprovados"><i class="pass" title="Passou"></i><i class="pass" title="Passou"></i><i class="pass" title="Passou"></i><i class="warn" title="Passou, com aviso"></i><i class="pass" title="Passou"></i><i class="pass" title="Passou"></i><i class="warn" title="Passou, com aviso"></i><i class="pass" title="Passou"></i><i class="pass" title="Passou"></i><i class="pass" title="Passou"></i><i class="warn" title="Passou, com aviso"></i><i class="pass" title="Passou"></i><i class="warn" title="Passou, com aviso"></i><i class="warn" title="Passou, com aviso"></i><i class="pass" title="Passou"></i><i class="pass" title="Passou"></i><i class="warn" title="Passou, com aviso"></i><i class="warn" title="Passou, com aviso"></i><i class="pass" title="Passou"></i><i class="pass" title="Passou"></i><i class="warn" title="Passou, com aviso"></i><i class="pass" title="Passou"></i><i class="warn" title="Passou, com aviso"></i><i class="warn" title="Passou, com aviso"></i><i class="warn" title="Passou, com aviso"></i><i class="warn" title="Passou, com aviso"></i><i class="skip" title="Não executado"></i></div>
+      <div class="counts"><b>26/26</b> passaram · 12 avisos</div>
+      <div class="links"><a class="main" href="2026/12/2026-12-03_00-42-42/relatorio.html">Relatório</a><a href="2026/12/2026-12-03_00-42-42/relatorio.md">Markdown</a></div>
+    </li></ul>
+      </div>
+    </section></div></main>
+<footer class="band"><div class="wrap">Gerado automaticamente por <code>npm run test:schema</code>. Para só reconstruir esta página: <code>npm run test:schema:index</code>.</div></footer>
+</body>
+</html>

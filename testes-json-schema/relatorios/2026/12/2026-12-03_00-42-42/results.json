@@ -1,0 +1,1872 @@
+{
+  "meta": {
+    "startedAt": "2026-12-03T00:42:42.165Z",
+    "finishedAt": "2026-12-03T00:42:42.165Z",
+    "baseUrl": "http://localhost:3000",
+    "spec": "docs/swagger.json",
+    "operations": [
+      {
+        "method": "GET",
+        "path": "/health",
+        "statuses": [
+          200,
+          503
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/auth/register",
+        "statuses": [
+          201,
+          400,
+          409
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/auth/login",
+        "statuses": [
+          200,
+          400,
+          401
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/products",
+        "statuses": [
+          200
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/products",
+        "statuses": [
+          201,
+          400,
+          401
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/products/{id}",
+        "statuses": [
+          200,
+          400,
+          404
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/purchases",
+        "statuses": [
+          201,
+          400,
+          401,
+          404,
+          422
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/purchases",
+        "statuses": [
+          200,
+          401
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/purchases/{id}",
+        "statuses": [
+          200,
+          400,
+          401,
+          403,
+          404
+        ]
+      }
+    ],
+    "specNotes": [
+      {
+        "title": "Schemas de resposta sem propriedades obrigatórias (required)",
+        "text": "Health, User, Error, LoginResponse, Product, Purchase, PurchaseItem não declaram \"required\". Um corpo {} seria considerado válido, então a validação não detecta a ausência de campos essenciais."
+      },
+      {
+        "title": "oneOf ambíguo em Error.details",
+        "text": "As alternativas do oneOf compartilham o tipo \"array\". Um valor que satisfaça mais de uma alternativa (por exemplo, um array vazio) torna o oneOf inválido."
+      }
+    ],
+    "skipped": [
+      {
+        "operation": "GET /health",
+        "status": 503,
+        "reason": "Só ocorre com o banco em memória indisponível, situação que a API não permite provocar sem alteração de código. O schema é o mesmo do 200 (Health)."
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "CT01",
+      "operation": "GET /health",
+      "expectedStatus": 200,
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/health",
+        "headers": {}
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "UP",
+              "DOWN"
+            ]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "uptimeSeconds": {
+            "type": "integer"
+          },
+          "checks": {
+            "type": "object",
+            "properties": {
+              "database": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "users": {
+                    "type": "integer"
+                  },
+                  "products": {
+                    "type": "integer"
+                  },
+                  "purchases": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "memory": {
+                "type": "object",
+                "properties": {
+                  "rssMB": {
+                    "type": "number"
+                  },
+                  "heapUsedMB": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "status": "UP",
+          "timestamp": "2026-12-03T00:42:42.165Z",
+          "uptimeSeconds": 87,
+          "checks": {
+            "database": {
+              "status": "UP",
+              "users": 3,
+              "products": 6,
+              "purchases": 3
+            },
+            "memory": {
+              "rssMB": 64.8,
+              "heapUsedMB": 11.3
+            }
+          }
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT02",
+      "operation": "POST /auth/register",
+      "expectedStatus": 201,
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/auth/register",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "name": "Ana Costa",
+          "email": "ana.1796258562164@email.com",
+          "password": "123456"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Julio de Lima"
+          },
+          "email": {
+            "type": "string",
+            "example": "julio@email.com"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "id": 4,
+          "name": "Ana Costa",
+          "email": "ana.1796258562164@email.com",
+          "createdAt": "2026-12-03T00:42:42.240Z"
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT03",
+      "operation": "POST /auth/register",
+      "expectedStatus": 400,
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/auth/register",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "name": "A",
+          "email": "email-invalido",
+          "password": "1"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "ValidationError",
+          "message": "Dados de cadastro inválidos",
+          "details": [
+            "name é obrigatório e deve ter ao menos 2 caracteres",
+            "email é obrigatório e deve ser válido",
+            "password é obrigatório e deve ter ao menos 6 caracteres"
+          ]
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT04",
+      "operation": "POST /auth/register",
+      "expectedStatus": 409,
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/auth/register",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "name": "Julio de Lima",
+          "email": "julio@email.com",
+          "password": "123456"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "ConflictError",
+          "message": "Já existe um usuário cadastrado com este email"
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "$: propriedade documentada \"details\" não veio na resposta"
+      ],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT05",
+      "operation": "POST /auth/login",
+      "expectedStatus": 200,
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "julio@email.com",
+          "password": "123456"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "tokenType": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "expiresIn": {
+            "type": "string",
+            "example": "1h"
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "example": 1
+              },
+              "name": {
+                "type": "string",
+                "example": "Julio de Lima"
+              },
+              "email": {
+                "type": "string",
+                "example": "julio@email.com"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "token": "eyJhbGciOiJI…(token JWT omitido)",
+          "tokenType": "Bearer",
+          "expiresIn": "1h",
+          "user": {
+            "id": 1,
+            "name": "Julio de Lima",
+            "email": "julio@email.com",
+            "createdAt": "2026-12-03T00:41:15.658Z"
+          }
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT06",
+      "operation": "POST /auth/login",
+      "expectedStatus": 400,
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "julio@email.com"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "ValidationError",
+          "message": "Dados de login inválidos",
+          "details": [
+            "password é obrigatório"
+          ]
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT07",
+      "operation": "POST /auth/login",
+      "expectedStatus": 401,
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "julio@email.com",
+          "password": "senhaerrada"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "UnauthorizedError",
+          "message": "Email ou senha inválidos"
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "$: propriedade documentada \"details\" não veio na resposta"
+      ],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT08",
+      "operation": "GET /products",
+      "expectedStatus": 200,
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/products",
+        "headers": {}
+      },
+      "expectedSchema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "example": 1
+            },
+            "name": {
+              "type": "string",
+              "example": "Notebook Dell Inspiron"
+            },
+            "description": {
+              "type": "string"
+            },
+            "price": {
+              "type": "number",
+              "example": 4599.9
+            },
+            "stock": {
+              "type": "integer",
+              "example": 10
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": [
+          {
+            "id": 1,
+            "name": "Notebook Dell Inspiron",
+            "description": "Notebook 15\" i7, 16GB RAM, 512GB SSD",
+            "price": 4599.9,
+            "stock": 10,
+            "createdAt": "2026-12-03T00:41:15.659Z"
+          },
+          {
+            "id": 2,
+            "name": "Mouse Logitech MX Master 3",
+            "description": "Mouse sem fio ergonômico",
+            "price": 549.9,
+            "stock": 25,
+            "createdAt": "2026-12-03T00:41:15.659Z"
+          },
+          {
+            "id": 3,
+            "name": "Teclado Mecânico Keychron K2",
+            "description": "Teclado mecânico sem fio, switch brown",
+            "price": 699,
+            "stock": 15,
+            "createdAt": "2026-12-03T00:41:15.659Z"
+          },
+          {
+            "id": 4,
+            "name": "Monitor LG 27\" 4K",
+            "description": "Monitor IPS 27 polegadas UHD",
+            "price": 2199,
+            "stock": 8,
+            "createdAt": "2026-12-03T00:41:15.659Z"
+          },
+          {
+            "id": 5,
+            "name": "Headset HyperX Cloud II",
+            "description": "Headset gamer com som surround 7.1",
+            "price": 499.9,
+            "stock": 30,
+            "createdAt": "2026-12-03T00:41:15.659Z"
+          },
+          {
+            "id": 6,
+            "name": "Webcam Logitech C920",
+            "description": "Webcam Full HD 1080p",
+            "price": 389.9,
+            "stock": 0,
+            "createdAt": "2026-12-03T00:41:15.659Z"
+          }
+        ]
+      },
+      "errors": [],
+      "warnings": [],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT09",
+      "operation": "POST /products",
+      "expectedStatus": 201,
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/products",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer <token julio@email.com>"
+        },
+        "body": {
+          "name": "Cadeira Gamer",
+          "description": "Cadeira ergonômica reclinável",
+          "price": 1299.9,
+          "stock": 5
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Notebook Dell Inspiron"
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "example": 4599.9
+          },
+          "stock": {
+            "type": "integer",
+            "example": 10
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "id": 7,
+          "name": "Cadeira Gamer",
+          "description": "Cadeira ergonômica reclinável",
+          "price": 1299.9,
+          "stock": 5,
+          "createdAt": "2026-12-03T00:42:42.397Z"
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT10",
+      "operation": "POST /products",
+      "expectedStatus": 400,
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/products",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer <token julio@email.com>"
+        },
+        "body": {
+          "name": "",
+          "price": -1,
+          "stock": "abc"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "ValidationError",
+          "message": "Dados de produto inválidos",
+          "details": [
+            "name é obrigatório",
+            "price deve ser um número maior que zero",
+            "stock deve ser um inteiro maior ou igual a zero"
+          ]
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT11",
+      "operation": "POST /products",
+      "expectedStatus": 401,
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/products",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "name": "Cadeira Gamer",
+          "price": 1299.9,
+          "stock": 5
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "UnauthorizedError",
+          "message": "Token de autenticação não informado"
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "$: propriedade documentada \"details\" não veio na resposta"
+      ],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT12",
+      "operation": "GET /products/{id}",
+      "expectedStatus": 200,
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/products/1",
+        "headers": {}
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Notebook Dell Inspiron"
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "example": 4599.9
+          },
+          "stock": {
+            "type": "integer",
+            "example": 10
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "id": 1,
+          "name": "Notebook Dell Inspiron",
+          "description": "Notebook 15\" i7, 16GB RAM, 512GB SSD",
+          "price": 4599.9,
+          "stock": 10,
+          "createdAt": "2026-12-03T00:41:15.659Z"
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT13",
+      "operation": "GET /products/{id}",
+      "expectedStatus": 400,
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/products/abc",
+        "headers": {}
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "ValidationError",
+          "message": "id deve ser um inteiro positivo"
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "$: propriedade documentada \"details\" não veio na resposta"
+      ],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT14",
+      "operation": "GET /products/{id}",
+      "expectedStatus": 404,
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/products/9999",
+        "headers": {}
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "NotFoundError",
+          "message": "Produto 9999 não encontrado"
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "$: propriedade documentada \"details\" não veio na resposta"
+      ],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT15",
+      "operation": "POST /purchases",
+      "expectedStatus": 201,
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/purchases",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer <token julio@email.com>"
+        },
+        "body": {
+          "items": [
+            {
+              "productId": 2,
+              "quantity": 2
+            },
+            {
+              "productId": 3,
+              "quantity": 1
+            }
+          ],
+          "paymentMethod": "pix"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "userId": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "subtotal": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 1099.8
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "pix",
+              "credit_card",
+              "debit_card",
+              "boleto"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "example": "completed"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "id": 4,
+          "userId": 1,
+          "items": [
+            {
+              "productId": 2,
+              "name": "Mouse Logitech MX Master 3",
+              "unitPrice": 549.9,
+              "quantity": 2,
+              "subtotal": 1099.8
+            },
+            {
+              "productId": 3,
+              "name": "Teclado Mecânico Keychron K2",
+              "unitPrice": 699,
+              "quantity": 1,
+              "subtotal": 699
+            }
+          ],
+          "total": 1798.8,
+          "paymentMethod": "pix",
+          "status": "completed",
+          "createdAt": "2026-12-03T00:42:42.407Z"
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT16",
+      "operation": "POST /purchases",
+      "expectedStatus": 400,
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/purchases",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer <token julio@email.com>"
+        },
+        "body": {
+          "items": [],
+          "paymentMethod": "dinheiro"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "ValidationError",
+          "message": "Dados de compra inválidos",
+          "details": [
+            "items deve ser uma lista com ao menos um produto",
+            "paymentMethod deve ser um de: pix, credit_card, debit_card, boleto"
+          ]
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT17",
+      "operation": "POST /purchases",
+      "expectedStatus": 401,
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/purchases",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer token.invalido.123"
+        },
+        "body": {
+          "items": [
+            {
+              "productId": 2,
+              "quantity": 1
+            }
+          ],
+          "paymentMethod": "pix"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "UnauthorizedError",
+          "message": "Token inválido"
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "$: propriedade documentada \"details\" não veio na resposta"
+      ],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT18",
+      "operation": "POST /purchases",
+      "expectedStatus": 404,
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/purchases",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer <token julio@email.com>"
+        },
+        "body": {
+          "items": [
+            {
+              "productId": 9999,
+              "quantity": 1
+            }
+          ],
+          "paymentMethod": "pix"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "NotFoundError",
+          "message": "Produto(s) não encontrado(s): 9999"
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "$: propriedade documentada \"details\" não veio na resposta"
+      ],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT19",
+      "operation": "POST /purchases",
+      "expectedStatus": 422,
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:3000/purchases",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer <token julio@email.com>"
+        },
+        "body": {
+          "items": [
+            {
+              "productId": 6,
+              "quantity": 1
+            }
+          ],
+          "paymentMethod": "pix"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "UnprocessableError",
+          "message": "Estoque insuficiente para um ou mais produtos",
+          "details": [
+            {
+              "productId": 6,
+              "requested": 1,
+              "available": 0
+            }
+          ]
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT20",
+      "operation": "GET /purchases",
+      "expectedStatus": 200,
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/purchases",
+        "headers": {
+          "Authorization": "Bearer <token julio@email.com>"
+        }
+      },
+      "expectedSchema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "userId": {
+              "type": "integer"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "productId": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "unitPrice": {
+                    "type": "number"
+                  },
+                  "quantity": {
+                    "type": "integer"
+                  },
+                  "subtotal": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "total": {
+              "type": "number",
+              "example": 1099.8
+            },
+            "paymentMethod": {
+              "type": "string",
+              "enum": [
+                "pix",
+                "credit_card",
+                "debit_card",
+                "boleto"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "example": "completed"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": [
+          {
+            "id": 1,
+            "userId": 1,
+            "items": [
+              {
+                "productId": 1,
+                "name": "Notebook Dell Inspiron",
+                "unitPrice": 4599.9,
+                "quantity": 1,
+                "subtotal": 4599.9
+              },
+              {
+                "productId": 2,
+                "name": "Mouse Logitech MX Master 3",
+                "unitPrice": 549.9,
+                "quantity": 1,
+                "subtotal": 549.9
+              }
+            ],
+            "total": 5149.8,
+            "paymentMethod": "pix",
+            "status": "completed",
+            "createdAt": "2026-12-03T00:41:15.659Z"
+          },
+          {
+            "id": 2,
+            "userId": 1,
+            "items": [
+              {
+                "productId": 5,
+                "name": "Headset HyperX Cloud II",
+                "unitPrice": 499.9,
+                "quantity": 2,
+                "subtotal": 999.8
+              }
+            ],
+            "total": 999.8,
+            "paymentMethod": "credit_card",
+            "status": "completed",
+            "createdAt": "2026-12-03T00:41:15.659Z"
+          },
+          {
+            "id": 4,
+            "userId": 1,
+            "items": [
+              {
+                "productId": 2,
+                "name": "Mouse Logitech MX Master 3",
+                "unitPrice": 549.9,
+                "quantity": 2,
+                "subtotal": 1099.8
+              },
+              {
+                "productId": 3,
+                "name": "Teclado Mecânico Keychron K2",
+                "unitPrice": 699,
+                "quantity": 1,
+                "subtotal": 699
+              }
+            ],
+            "total": 1798.8,
+            "paymentMethod": "pix",
+            "status": "completed",
+            "createdAt": "2026-12-03T00:42:42.407Z"
+          }
+        ]
+      },
+      "errors": [],
+      "warnings": [],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT21",
+      "operation": "GET /purchases",
+      "expectedStatus": 401,
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/purchases",
+        "headers": {}
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "UnauthorizedError",
+          "message": "Token de autenticação não informado"
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "$: propriedade documentada \"details\" não veio na resposta"
+      ],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT22",
+      "operation": "GET /purchases/{id}",
+      "expectedStatus": 200,
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/purchases/1",
+        "headers": {
+          "Authorization": "Bearer <token julio@email.com>"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "userId": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "subtotal": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 1099.8
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "pix",
+              "credit_card",
+              "debit_card",
+              "boleto"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "example": "completed"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "id": 1,
+          "userId": 1,
+          "items": [
+            {
+              "productId": 1,
+              "name": "Notebook Dell Inspiron",
+              "unitPrice": 4599.9,
+              "quantity": 1,
+              "subtotal": 4599.9
+            },
+            {
+              "productId": 2,
+              "name": "Mouse Logitech MX Master 3",
+              "unitPrice": 549.9,
+              "quantity": 1,
+              "subtotal": 549.9
+            }
+          ],
+          "total": 5149.8,
+          "paymentMethod": "pix",
+          "status": "completed",
+          "createdAt": "2026-12-03T00:41:15.659Z"
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT23",
+      "operation": "GET /purchases/{id}",
+      "expectedStatus": 400,
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/purchases/abc",
+        "headers": {
+          "Authorization": "Bearer <token julio@email.com>"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "ValidationError",
+          "message": "id deve ser um inteiro positivo"
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "$: propriedade documentada \"details\" não veio na resposta"
+      ],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT24",
+      "operation": "GET /purchases/{id}",
+      "expectedStatus": 401,
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/purchases/1",
+        "headers": {}
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "UnauthorizedError",
+          "message": "Token de autenticação não informado"
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "$: propriedade documentada \"details\" não veio na resposta"
+      ],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT25",
+      "operation": "GET /purchases/{id}",
+      "expectedStatus": 403,
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/purchases/1",
+        "headers": {
+          "Authorization": "Bearer <token maria@email.com>"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "ForbiddenError",
+          "message": "Você não tem permissão para acessar esta compra"
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "$: propriedade documentada \"details\" não veio na resposta"
+      ],
+      "result": "PASSOU"
+    },
+    {
+      "id": "CT26",
+      "operation": "GET /purchases/{id}",
+      "expectedStatus": 404,
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/purchases/9999",
+        "headers": {
+          "Authorization": "Bearer <token julio@email.com>"
+        }
+      },
+      "expectedSchema": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "ValidationError"
+          },
+          "message": {
+            "type": "string",
+            "example": "Dados de compra inválidos"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 404,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": "NotFoundError",
+          "message": "Compra 9999 não encontrada"
+        }
+      },
+      "errors": [],
+      "warnings": [
+        "$: propriedade documentada \"details\" não veio na resposta"
+      ],
+      "result": "PASSOU"
+    }
+  ]
+}

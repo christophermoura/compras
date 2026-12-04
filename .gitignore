@@ -1,0 +1,6 @@
+node_modules/
+logs/*.log
+.env
+relatórios/mochawesome/
+.DS_Store
+*-pastedcontent-*.txt

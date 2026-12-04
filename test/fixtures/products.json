@@ -1,0 +1,12 @@
+{
+  "create": {
+    "valid": { "name": "Cadeira Gamer", "description": "Cadeira ergonômica reclinável", "price": 1299.9, "stock": 5 },
+    "invalid": { "description": "sem nome, preço e estoque" },
+    "withoutToken": { "name": "Sem token", "price": 10, "stock": 1 }
+  },
+  "ids": {
+    "existing": 1,
+    "invalid": "abc",
+    "nonexistent": 999999
+  }
+}

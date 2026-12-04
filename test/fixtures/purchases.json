@@ -1,0 +1,14 @@
+{
+  "create": {
+    "valid": { "items": [{ "productId": 2, "quantity": 1 }, { "productId": 3, "quantity": 1 }], "paymentMethod": "pix" },
+    "emptyItems": { "items": [], "paymentMethod": "pix" },
+    "nonexistentProduct": { "items": [{ "productId": 999999, "quantity": 1 }], "paymentMethod": "pix" },
+    "outOfStock": { "items": [{ "productId": 6, "quantity": 1 }], "paymentMethod": "pix" }
+  },
+  "ids": {
+    "ownPurchase": 1,
+    "otherUserPurchase": 3,
+    "invalid": "abc",
+    "nonexistent": 999999
+  }
+}

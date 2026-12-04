@@ -1,0 +1,97 @@
+{
+  "users": [
+    {
+      "name": "Julio de Lima",
+      "email": "julio@email.com",
+      "password": "123456"
+    },
+    {
+      "name": "Maria Silva",
+      "email": "maria@email.com",
+      "password": "123456"
+    },
+    {
+      "name": "João Souza",
+      "email": "joao@email.com",
+      "password": "123456"
+    }
+  ],
+  "products": [
+    {
+      "name": "Notebook Dell Inspiron",
+      "description": "Notebook 15\" i7, 16GB RAM, 512GB SSD",
+      "price": 4599.9,
+      "stock": 10
+    },
+    {
+      "name": "Mouse Logitech MX Master 3",
+      "description": "Mouse sem fio ergonômico",
+      "price": 549.9,
+      "stock": 25
+    },
+    {
+      "name": "Teclado Mecânico Keychron K2",
+      "description": "Teclado mecânico sem fio, switch brown",
+      "price": 699,
+      "stock": 15
+    },
+    {
+      "name": "Monitor LG 27\" 4K",
+      "description": "Monitor IPS 27 polegadas UHD",
+      "price": 2199,
+      "stock": 8
+    },
+    {
+      "name": "Headset HyperX Cloud II",
+      "description": "Headset gamer com som surround 7.1",
+      "price": 499.9,
+      "stock": 30
+    },
+    {
+      "name": "Webcam Logitech C920",
+      "description": "Webcam Full HD 1080p",
+      "price": 389.9,
+      "stock": 0
+    }
+  ],
+  "purchases": [
+    {
+      "userId": 1,
+      "paymentMethod": "pix",
+      "items": [
+        {
+          "productId": 1,
+          "quantity": 1
+        },
+        {
+          "productId": 2,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "userId": 1,
+      "paymentMethod": "credit_card",
+      "items": [
+        {
+          "productId": 5,
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "userId": 2,
+      "paymentMethod": "boleto",
+      "items": [
+        {
+          "productId": 3,
+          "quantity": 1
+        },
+        {
+          "productId": 4,
+          "quantity": 2
+        }
+      ]
+    }
+  ]
+}
