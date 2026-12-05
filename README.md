@@ -201,6 +201,23 @@ npm run test:console   # saída só no console
 | `test/health` (503) | O 503 de `/health` não pode ser provocado via HTTP: esses testes importam o `app` e corrompem uma coleção do banco em memória temporariamente |
 | `relatórios/mochawesome/relatorio-testes-api.html` | Relatório HTML; cada teste traz a requisição, o schema esperado, o corpo recebido e os erros (tokens e senhas mascarados) |
 
+## Testes de performance (k6)
+
+Exercitam o fluxo principal (resposta 2xx) das 9 operações do Swagger com 50 usuários virtuais: ramp-up de 5 s, 30 s de carga sustentada e ramp-down de 5 s. Critérios por operação: p95 < 200 ms e taxa de falha < 1%. Se algum critério falhar, o k6 termina com código 99.
+
+```bash
+npm run test:performance
+```
+
+| Pasta/arquivo | Conteúdo |
+|---|---|
+| `k6/compras-performance.js` | Cenário, thresholds, setup (produto com 1.000.000 de unidades) e fluxo por iteração |
+| `k6/helpers/` | `env` (lê o `.env`), `api` (chamadas reutilizáveis com tags e checks), `report` (relatório) |
+| `k6/data/*.json` | Configuração de carga e massa de dados |
+| `relatórios/performance/relatorio-performance.html` | Relatório: configuração, métricas por operação, critérios e possíveis gargalos (não versionado) |
+
+Requer o k6 instalado e a variável `PERF_NEW_USER_PASSWORD` no `.env`. Reinicie a API antes de cada execução: a carga cria milhares de usuários, produtos e compras no banco em memória.
+
 ## Pipeline (GitHub Actions)
 
 O workflow [`.github/workflows/testes-api.yml`](.github/workflows/testes-api.yml) roda a cada pull request aberto, atualizado ou reaberto para a `main`: instala as dependências, inicia a API, consulta `/health` a cada 1 segundo até ela ficar de pé e executa `npm test`. Se algum teste falhar, a pipeline falha. O relatório Mochawesome e os logs da API ficam disponíveis como artefatos da execução.

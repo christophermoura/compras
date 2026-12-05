@@ -13,7 +13,8 @@
     "test:auth": "mocha test/auth",
     "test:products": "mocha test/products",
     "test:purchases": "mocha test/purchases",
-    "test:console": "mocha 'test/**/*.test.js' --reporter spec"
+    "test:console": "mocha 'test/**/*.test.js' --reporter spec",
+    "test:performance": "mkdir -p relatórios/performance && k6 run k6/compras-performance.js"
   },
   "keywords": [
     "express",
