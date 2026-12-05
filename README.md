@@ -201,6 +201,12 @@ npm run test:console   # saída só no console
 | `test/health` (503) | O 503 de `/health` não pode ser provocado via HTTP: esses testes importam o `app` e corrompem uma coleção do banco em memória temporariamente |
 | `relatórios/mochawesome/relatorio-testes-api.html` | Relatório HTML; cada teste traz a requisição, o schema esperado, o corpo recebido e os erros (tokens e senhas mascarados) |
 
+## Pipeline (GitHub Actions)
+
+O workflow [`.github/workflows/testes-api.yml`](.github/workflows/testes-api.yml) roda a cada pull request aberto, atualizado ou reaberto para a `main`: instala as dependências, inicia a API, consulta `/health` a cada 1 segundo até ela ficar de pé e executa `npm test`. Se algum teste falhar, a pipeline falha. O relatório Mochawesome e os logs da API ficam disponíveis como artefatos da execução.
+
+As senhas de teste vêm dos secrets do repositório `USER_PASSWORD`, `OTHER_USER_PASSWORD` e `INVALID_PASSWORD` (este último deve ser diferente da senha dos usuários).
+
 ## Logs
 
 Cada camada tem seu próprio logger (`Server`, `Database`, `Middleware:Request`, `Middleware:Auth`, `Middleware:Error`, `Controller:*`, `Service:*`, `Repository:*`).
