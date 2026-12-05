@@ -1,0 +1,112 @@
+name: Testes automatizados da API
+
+# Executa quando um pull request para a main é aberto ou modificado
+# (novos commits enviados à branch do PR, ou PR reaberto).
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+# Um novo push no mesmo PR cancela a execução anterior ainda em andamento
+concurrency:
+  group: testes-api-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: npm test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # Mesmas variáveis do .env (que não é versionado). Valores não sensíveis ficam aqui;
+    # senhas vêm dos secrets do repositório (Settings > Secrets and variables > Actions).
+    env:
+      PORT: 3000
+      BASE_URL: http://localhost:3000
+      SWAGGER_PATH: src/docs/swagger.json
+      USER_EMAIL: julio@email.com
+      USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
+      OTHER_USER_EMAIL: maria@email.com
+      OTHER_USER_PASSWORD: ${{ secrets.OTHER_USER_PASSWORD }}
+      INVALID_PASSWORD: ${{ secrets.INVALID_PASSWORD }}
+      IN_PROCESS_LOG_LEVEL: error
+      IN_PROCESS_LOG_FILE: logs/test-in-process.log
+      LOG_LEVEL: info
+      HEALTH_TIMEOUT_SECONDS: 60
+
+    steps:
+      # 1) Clona o projeto
+      - name: Clonar o projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Conferir secrets obrigatórios
+        run: |
+          missing=""
+          for name in USER_PASSWORD OTHER_USER_PASSWORD INVALID_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Secrets ausentes no repositório:$missing (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+
+      # 2) Instala as dependências
+      - name: Instalar dependências
+        run: npm ci
+
+      # 3) Inicia a API em segundo plano
+      - name: Iniciar a API
+        run: |
+          nohup npm start > api.log 2>&1 &
+          echo $! > api.pid
+
+      # 4) Confere a cada 1 segundo se a API está de pé, consultando /health
+      - name: Aguardar a API ficar de pé (GET /health)
+        run: |
+          for i in $(seq 1 "$HEALTH_TIMEOUT_SECONDS"); do
+            if curl -fsS "$BASE_URL/health" > /dev/null 2>&1; then
+              echo "API de pé após ${i}s"
+              curl -sS "$BASE_URL/health"; echo
+              exit 0
+            fi
+            echo "Tentativa $i: API ainda não respondeu; nova consulta em 1s"
+            sleep 1
+          done
+          echo "::error::A API não respondeu em $BASE_URL/health após ${HEALTH_TIMEOUT_SECONDS}s"
+          cat api.log
+          exit 1
+
+      # 5) Executa os testes; se algum falhar, o passo (e a pipeline) falha e bloqueia o merge
+      - name: Executar os testes
+        run: npm test
+
+      - name: Publicar relatório Mochawesome
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-mochawesome
+          path: relatórios/mochawesome/
+          if-no-files-found: ignore
+
+      - name: Publicar logs da API
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-api
+          path: |
+            api.log
+            logs/*.log
+          if-no-files-found: ignore
+
+      - name: Encerrar a API
+        if: always()
+        run: kill "$(cat api.pid)" 2>/dev/null || true
