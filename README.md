@@ -237,3 +237,7 @@ jq 'select(.layer == "Service:Purchase")' logs/app.log
 - Senhas são armazenadas com hash **bcrypt** e nunca são retornadas pela API.
 - O `server.js` exporta o `app` do Express sem iniciar o servidor quando importado, o que facilita os testes automatizados que você for escrever (ex.: com Supertest).
 - Os testes de JSON Schema estão descritos em [Testes de JSON Schema](#testes-de-json-schema).
+
+---
+
+> Created in Porto, Portugal with AI and Coffee.
