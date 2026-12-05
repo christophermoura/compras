@@ -1,0 +1,12 @@
+{
+  "virtualUsers": 50,
+  "stages": [
+    { "duration": "5s", "target": 50, "fase": "ramp-up" },
+    { "duration": "30s", "target": 50, "fase": "carga sustentada" },
+    { "duration": "5s", "target": 0, "fase": "ramp-down" }
+  ],
+  "thresholds": {
+    "p95Ms": 200,
+    "maxFailRate": 0.01
+  }
+}

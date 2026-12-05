@@ -4,8 +4,8 @@
   "description": "API REST para controle de compras com autenticação JWT",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
+    "start": "UV_THREADPOOL_SIZE=8 node src/server.js",
+    "dev": "UV_THREADPOOL_SIZE=8 node --watch src/server.js",
     "test:schema": "node testes-json-schema/schema-tests.js",
     "test:schema:index": "node testes-json-schema/lib/report-index.js",
     "test": "mocha 'test/**/*.test.js'",
@@ -13,7 +13,8 @@
     "test:auth": "mocha test/auth",
     "test:products": "mocha test/products",
     "test:purchases": "mocha test/purchases",
-    "test:console": "mocha 'test/**/*.test.js' --reporter spec"
+    "test:console": "mocha 'test/**/*.test.js' --reporter spec",
+    "test:performance": "mkdir -p relatórios/performance && k6 run k6/compras-performance.js"
   },
   "keywords": [
     "express",
@@ -23,7 +24,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "bcryptjs": "^2.4.3",
+    "bcrypt": "^6.0.0",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
     "swagger-ui-express": "^5.0.1"

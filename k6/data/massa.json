@@ -1,0 +1,22 @@
+{
+  "stockProduct": {
+    "name": "Produto de carga k6",
+    "description": "Criado no setup do teste de performance",
+    "price": 10.5,
+    "stock": 1000000
+  },
+  "newProduct": {
+    "namePrefix": "Produto k6",
+    "description": "Criado durante o teste de performance",
+    "price": 99.9,
+    "stock": 10
+  },
+  "newUser": {
+    "namePrefix": "Usuario k6",
+    "emailDomain": "k6.test"
+  },
+  "purchase": {
+    "quantity": 1,
+    "paymentMethod": "pix"
+  }
+}
