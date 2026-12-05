@@ -4,3 +4,4 @@ logs/*.log
 relatórios/mochawesome/
 .DS_Store
 *-pastedcontent-*.txt
+testes-json-schema/relatorios/
