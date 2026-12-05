@@ -196,8 +196,9 @@ npm run test:console   # saída só no console
 |---|---|
 | `test/<modulo>/*.test.js` | Testes por módulo: `health`, `auth`, `products`, `purchases` |
 | `test/fixtures/*.json` | Massas de dados dos testes |
-| `test/helpers/` | Funções reutilizáveis: `env` (.env), `api` (requisições), `auth` (login), `data` (fixtures), `schema` (asserções de JSON Schema) |
+| `test/helpers/` | Funções reutilizáveis: `env` (.env), `api` (requisições), `auth` (login), `data` (fixtures), `schema` (asserções de JSON Schema), `inProcessApp` (API carregada no processo do teste, para simular banco indisponível) |
 | `.env` | URL da API, caminho do Swagger e credenciais (não versionado) |
+| `test/health` (503) | O 503 de `/health` não pode ser provocado via HTTP: esses testes importam o `app` e corrompem uma coleção do banco em memória temporariamente |
 | `relatórios/mochawesome/relatorio-testes-api.html` | Relatório HTML; cada teste traz a requisição, o schema esperado, o corpo recebido e os erros (tokens e senhas mascarados) |
 
 ## Logs

@@ -1,0 +1,6 @@
+{
+  "unavailableDatabase": {
+    "corruptedCollection": { "collection": "purchases", "value": {} },
+    "missingCollection": { "collection": "purchases", "value": null }
+  }
+}
